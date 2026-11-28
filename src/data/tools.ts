@@ -28,4 +28,11 @@ export const tools: BrowserTool[] = [
     description: "Encode and decode text in common formats with instant, private browser-side conversions.",
     details: ["8 encoding formats", "No server or saved history"],
   },
+  {
+    id: "qr-code-generator",
+    name: "QR Code Generator",
+    category: "Utilities",
+    description: "Turn text or a URL into a downloadable QR code, with adjustable image size and error correction.",
+    details: ["Live preview", "Private browser-side generation"],
+  },
 ];

@@ -14,6 +14,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - `src/components/MarkdownEditor.tsx`: Markdown editor, file actions, persistence, and sanitized live preview.
 - `src/components/EncodingTool.tsx`: text-only encoding and decoding interface.
 - `src/lib/encoding.ts`: local text encoding routines used by the Encoding tool.
+- `src/components/QrCodeTool.tsx`: browser-side QR generation controls, preview, and PNG download.
 - `src/tex.worker.ts`: Tectonic WebAssembly initialization, package loading, and compilation.
 - `src/data/templates.ts`: LaTeX starter documents.
 - `src/tex-assets/`: compatibility TeX files, fonts, and their license notices.
@@ -36,6 +37,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - Preserve responsive behavior and the existing dark visual language.
 - Do not load a tool's large dependencies or initialize its runtime while the home page is displayed unless necessary.
 - Keep encoding input ephemeral; do not persist or transmit it. Make clear that JWT decoding is not signature verification.
+- Keep QR input local to the browser and do not persist or transmit it.
 
 ## LaTeX compiler constraints
 

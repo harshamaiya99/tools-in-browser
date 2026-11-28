@@ -1,6 +1,6 @@
 # Tools in Browser
 
-A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, and a text encoder/decoder.
+A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, and a QR code generator.
 
 ## Live app
 
@@ -17,6 +17,8 @@ Visit **[tools-in-browser.vercel.app](https://tools-in-browser.vercel.app/)** to
 - Keep Markdown editor content in browser storage; documents are processed locally.
 - Encode and decode text as Hex, Base32, Base58, Base64, CBOR text strings, HTML entities, and URL components; inspect JWT headers and payloads locally.
 - Keep encoding input ephemeral: it is not uploaded or saved. JWT decoding does not verify signatures.
+- Generate QR codes for text and URLs with adjustable image size and error correction, then download them as PNG files.
+- Generate QR codes entirely in the browser; content is not uploaded or saved.
 
 Documents are compiled locally in the browser. The first compilation downloads the compiler WebAssembly and core TeX bundle (about 20 MB combined). Optional supported package sets and needed compatibility assets are loaded as required; downloaded package assets are cached by the browser.
 
@@ -47,6 +49,7 @@ src/
     ToolsHome.tsx        Tool directory / landing page
     MarkdownEditor.tsx   Markdown source editor and live preview
     EncodingTool.tsx     Text encoding/decoding interface
+    QrCodeTool.tsx       QR code generator and PNG download
     Toolbar.tsx          LaTeX editor toolbar
     LatexEditorPane.tsx  Source editor and file actions
     LatexPreviewPane.tsx PDF preview and download

@@ -14,6 +14,9 @@ const MarkdownEditor = lazy(() =>
 const EncodingTool = lazy(() =>
   import("@/components/EncodingTool").then((module) => ({ default: module.EncodingTool })),
 );
+const QrCodeTool = lazy(() =>
+  import("@/components/QrCodeTool").then((module) => ({ default: module.QrCodeTool })),
+);
 
 const STORAGE_KEY = "latex-studio-source";
 
@@ -66,6 +69,14 @@ export default function App() {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Text Encoder…</main>}>
         <EncodingTool onBack={() => setActiveTool(null)} />
+      </Suspense>
+    );
+  }
+
+  if (activeTool === "qr-code-generator") {
+    return (
+      <Suspense fallback={<main className="markdown-loading">Opening QR Code Generator…</main>}>
+        <QrCodeTool onBack={() => setActiveTool(null)} />
       </Suspense>
     );
   }
