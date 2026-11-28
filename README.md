@@ -1,0 +1,71 @@
+# Tools in Browser
+
+A growing collection of small, browser-based tools. The current tool is a LaTeX editor with client-side PDF compilation and a live preview.
+
+## Features
+
+- Write and edit LaTeX with syntax highlighting.
+- Compile in the browser with Tectonic WebAssembly through `glyphtex-engine`.
+- Preview and save generated PDFs.
+- Open and download `.tex` files, use starter templates, and keep editor content in browser storage.
+- Load supported TeX package sets and compatibility assets on demand.
+
+Documents are compiled locally in the browser. The first compilation downloads the compiler WebAssembly and core TeX bundle (about 20 MB combined). Optional supported package sets and needed compatibility assets are loaded as required; downloaded package assets are cached by the browser.
+
+The compiler supports its core bundle, listed GlyphTeX package sets, and a small set of project compatibility assets in `src/tex-assets/`. It does not automatically install arbitrary CTAN packages. Some LaTeX packages also require tools or engine features unavailable in WebAssembly.
+
+## Getting started
+
+Requirements: Node.js and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. To create and locally preview a production build:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Project structure
+
+```text
+src/
+  components/
+    ui/                  Shared shadcn-style UI primitives
+    ToolsHome.tsx        Tool directory / landing page
+    Toolbar.tsx          LaTeX editor toolbar
+    LatexEditorPane.tsx  Source editor and file actions
+    LatexPreviewPane.tsx PDF preview and download
+  data/
+    tools.ts             Tool directory entries
+    templates.ts         LaTeX starter documents
+  tex-assets/
+    fonts/               Compatibility font files and licenses
+    texmf/               Project-specific TeX compatibility files
+  tex.worker.ts          Browser compiler, package loading, and caching
+  App.tsx                Tool navigation and LaTeX editor state
+```
+
+## Adding a tool
+
+1. Add its metadata to `src/data/tools.ts`.
+2. Implement its UI in `src/components/` (or a dedicated feature directory if it grows).
+3. Add a tool view and connect its ID in `src/App.tsx`.
+4. Keep tool-specific state and dependencies isolated from other tools where practical.
+5. Update this README and `AGENTS.md` when the addition changes project structure, architecture, setup, or shared conventions.
+
+## TeX assets and licenses
+
+Compatibility files and fonts are kept separate from the tool directory and templates in `src/tex-assets/`. Review `src/tex-assets/THIRD_PARTY_NOTICES.txt` and the accompanying font license before changing or redistributing those assets.
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Run TypeScript project builds and create the production bundle |
+| `npm run preview` | Serve the production bundle locally |
