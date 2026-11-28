@@ -1,6 +1,6 @@
 # Tools in Browser
 
-A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, a QR code generator, and a simple paint tool.
+A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, a QR code generator, a simple paint tool, and an image compressor.
 
 Choose dark or light appearance with the theme button in the header; the preference is saved in this browser.
 
@@ -23,6 +23,8 @@ Visit **[tools-in-browser.vercel.app](https://tools-in-browser.vercel.app/)** to
 - Generate QR codes entirely in the browser; content is not uploaded or saved.
 - Draw with a pencil, eraser, lines, and shapes; choose colors and brush sizes, undo/redo, import images, and export a 1200 × 800 PNG canvas.
 - Paint drawings stay in browser memory and are not uploaded or saved automatically.
+- Resize images with their aspect ratio locked, convert to JPEG, WebP, or PNG, compare the output size, and download the result locally.
+- Image compression and preview happen in the browser; selected images are not uploaded or saved.
 
 Documents are compiled locally in the browser. The first compilation downloads the compiler WebAssembly and core TeX bundle (about 20 MB combined). Optional supported package sets and needed compatibility assets are loaded as required; downloaded package assets are cached by the browser.
 
@@ -55,6 +57,7 @@ src/
     EncodingTool.tsx     Text encoding/decoding interface
     QrCodeTool.tsx       QR code generator and PNG download
     PaintTool.tsx        Canvas drawing tools and image import/export
+    ImageCompressorTool.tsx Image resizing, format conversion, and compression
     Toolbar.tsx          LaTeX editor toolbar
     LatexEditorPane.tsx  Source editor and file actions
     LatexPreviewPane.tsx PDF preview and download

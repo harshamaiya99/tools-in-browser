@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Binary, FileCode2, FileText, Grid2X2, Paintbrush, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Binary, FileCode2, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import { tools } from "@/data/tools";
@@ -80,6 +80,8 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
                         ? <QrCode aria-hidden="true" />
                         : tool.id === "paint"
                           ? <Paintbrush aria-hidden="true" />
+                          : tool.id === "image-compressor"
+                            ? <ImageDown aria-hidden="true" />
                       : <FileCode2 aria-hidden="true" />}
                 </span>
                 <span className="home-tool-category">{tool.category}</span>

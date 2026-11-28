@@ -16,6 +16,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - `src/lib/encoding.ts`: local text encoding routines used by the Encoding tool.
 - `src/components/QrCodeTool.tsx`: browser-side QR generation controls, preview, and PNG download.
 - `src/components/PaintTool.tsx`: canvas drawing tools, history, image import, and PNG export.
+- `src/components/ImageCompressorTool.tsx`: browser-side image resizing, format conversion, compression, and download.
 - `src/tex.worker.ts`: Tectonic WebAssembly initialization, package loading, and compilation.
 - `src/data/templates.ts`: LaTeX starter documents.
 - `src/tex-assets/`: compatibility TeX files, fonts, and their license notices.
@@ -41,6 +42,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - Keep encoding input ephemeral; do not persist or transmit it. Make clear that JWT decoding is not signature verification.
 - Keep QR input local to the browser and do not persist or transmit it.
 - Keep Paint Studio drawings local to the browser; canvas drawing history is in-memory and should not be uploaded or persisted without an explicit product decision.
+- Keep Image Compressor inputs and processing local to the browser; do not upload or persist selected images.
 
 ## LaTeX compiler constraints
 

@@ -42,4 +42,11 @@ export const tools: BrowserTool[] = [
     description: "Sketch with a pencil, erase, draw shapes, import an image, and export your canvas as PNG.",
     details: ["Undo and redo", "Private browser canvas"],
   },
+  {
+    id: "image-compressor",
+    name: "Image Compressor",
+    category: "Utilities",
+    description: "Reduce image file size or dimensions while keeping the original aspect ratio.",
+    details: ["JPEG, WebP, and PNG", "Private browser-side processing"],
+  },
 ];

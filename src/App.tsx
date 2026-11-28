@@ -21,6 +21,9 @@ const QrCodeTool = lazy(() =>
 const PaintTool = lazy(() =>
   import("@/components/PaintTool").then((module) => ({ default: module.PaintTool })),
 );
+const ImageCompressorTool = lazy(() =>
+  import("@/components/ImageCompressorTool").then((module) => ({ default: module.ImageCompressorTool })),
+);
 
 const STORAGE_KEY = "latex-studio-source";
 
@@ -97,6 +100,14 @@ function ToolRouter() {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Paint Studio…</main>}>
         <PaintTool onBack={() => setActiveTool(null)} />
+      </Suspense>
+    );
+  }
+
+  if (activeTool === "image-compressor") {
+    return (
+      <Suspense fallback={<main className="markdown-loading">Opening Image Compressor…</main>}>
+        <ImageCompressorTool onBack={() => setActiveTool(null)} />
       </Suspense>
     );
   }
