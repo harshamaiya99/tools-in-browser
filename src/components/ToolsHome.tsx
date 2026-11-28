@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, FileCode2, FileText, Grid2X2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Binary, FileCode2, FileText, Grid2X2, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tools } from "@/data/tools";
 
@@ -70,7 +70,11 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
             <article key={tool.id} className="home-tool-card">
               <div className="home-tool-card-top">
                 <span className="home-tool-icon">
-                  {tool.id === "markdown-editor" ? <FileText aria-hidden="true" /> : <FileCode2 aria-hidden="true" />}
+                  {tool.id === "markdown-editor"
+                    ? <FileText aria-hidden="true" />
+                    : tool.id === "encoding"
+                      ? <Binary aria-hidden="true" />
+                      : <FileCode2 aria-hidden="true" />}
                 </span>
                 <span className="home-tool-category">{tool.category}</span>
                 <ArrowUpRight className="home-tool-external" aria-hidden="true" />

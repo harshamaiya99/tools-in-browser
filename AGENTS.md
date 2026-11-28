@@ -12,6 +12,8 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - `src/components/ui/`: shared shadcn-style UI components.
 - `src/components/Latex*.tsx`, `src/components/Toolbar.tsx`: LaTeX editor UI.
 - `src/components/MarkdownEditor.tsx`: Markdown editor, file actions, persistence, and sanitized live preview.
+- `src/components/EncodingTool.tsx`: text-only encoding and decoding interface.
+- `src/lib/encoding.ts`: local text encoding routines used by the Encoding tool.
 - `src/tex.worker.ts`: Tectonic WebAssembly initialization, package loading, and compilation.
 - `src/data/templates.ts`: LaTeX starter documents.
 - `src/tex-assets/`: compatibility TeX files, fonts, and their license notices.
@@ -33,6 +35,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - Keep shared UI in `src/components/ui/` only when it is genuinely reusable.
 - Preserve responsive behavior and the existing dark visual language.
 - Do not load a tool's large dependencies or initialize its runtime while the home page is displayed unless necessary.
+- Keep encoding input ephemeral; do not persist or transmit it. Make clear that JWT decoding is not signature verification.
 
 ## LaTeX compiler constraints
 

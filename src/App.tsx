@@ -11,6 +11,9 @@ import { ToolsHome } from "@/components/ToolsHome";
 const MarkdownEditor = lazy(() =>
   import("@/components/MarkdownEditor").then((module) => ({ default: module.MarkdownEditor })),
 );
+const EncodingTool = lazy(() =>
+  import("@/components/EncodingTool").then((module) => ({ default: module.EncodingTool })),
+);
 
 const STORAGE_KEY = "latex-studio-source";
 
@@ -55,6 +58,14 @@ export default function App() {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Markdown Editor…</main>}>
         <MarkdownEditor onBack={() => setActiveTool(null)} />
+      </Suspense>
+    );
+  }
+
+  if (activeTool === "encoding") {
+    return (
+      <Suspense fallback={<main className="markdown-loading">Opening Text Encoder…</main>}>
+        <EncodingTool onBack={() => setActiveTool(null)} />
       </Suspense>
     );
   }
