@@ -2,6 +2,8 @@
 
 A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, and a QR code generator.
 
+Choose dark or light appearance with the theme button in the header; the preference is saved in this browser.
+
 ## Live app
 
 Visit **[tools-in-browser.vercel.app](https://tools-in-browser.vercel.app/)** to use the deployed app.

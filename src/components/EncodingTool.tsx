@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { transformText, type EncodingId, type EncodingOperation } from "@/lib/encoding";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 const formats: Array<{
   id: EncodingId;
@@ -108,7 +109,10 @@ export function EncodingTool({ onBack }: { onBack: () => void }) {
               <div className="brand-subtitle">Encode and decode locally in your browser</div>
             </div>
           </div>
-          <div className="encoding-toolbar-note"><ShieldAlert aria-hidden="true" /> Nothing is sent to a server</div>
+          <div className="encoding-toolbar-actions">
+            <div className="encoding-toolbar-note"><ShieldAlert aria-hidden="true" /> Nothing is sent to a server</div>
+            <ThemeToggle />
+          </div>
         </header>
 
         <div className="encoding-workspace">

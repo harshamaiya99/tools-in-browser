@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface ToolbarProps {
   runFeedback: "success" | "error" | null;
@@ -54,6 +55,7 @@ export function Toolbar({
         </div>
 
         <div className="toolbar-actions">
+          <ThemeToggle />
           <div className="toolbar-group">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

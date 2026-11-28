@@ -31,6 +31,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 
 - Add tool metadata to `src/data/tools.ts`; use a stable, kebab-case ID.
 - Keep each tool's UI and state in its own component/feature area.
+- Use the shared `ThemeProvider` and `ThemeToggle` for application-wide theme behavior; keep both light and dark themes usable when adding UI.
 - Render Markdown through `marked` and sanitize generated HTML with DOMPurify before injecting it into the preview.
 - Wire the tool ID to its view in `src/App.tsx`.
 - Keep shared UI in `src/components/ui/` only when it is genuinely reusable.

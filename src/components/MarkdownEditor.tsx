@@ -25,6 +25,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { markdownTemplates } from "@/data/markdown-templates";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 const STORAGE_KEY = "tools-in-browser-markdown-source";
 const DEFAULT_DOCUMENT = markdownTemplates[0].content;
@@ -130,6 +131,7 @@ export function MarkdownEditor({ onBack }: { onBack: () => void }) {
           </div>
 
           <div className="toolbar-actions markdown-toolbar-actions">
+            <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="toolbar-button">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { ArrowLeft, Download, QrCode, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 type ErrorCorrectionLevel = "L" | "M" | "Q" | "H";
 
@@ -76,7 +77,10 @@ export function QrCodeTool({ onBack }: { onBack: () => void }) {
             <div className="brand-subtitle">Create and download QR codes instantly</div>
           </div>
         </div>
-        <div className="qr-privacy-note"><ShieldCheck aria-hidden="true" /> Generated in your browser</div>
+        <div className="qr-toolbar-actions">
+          <div className="qr-privacy-note"><ShieldCheck aria-hidden="true" /> Generated in your browser</div>
+          <ThemeToggle />
+        </div>
       </header>
 
       <section className="qr-workspace">

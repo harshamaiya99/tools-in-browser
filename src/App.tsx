@@ -7,6 +7,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { Separator } from "@/components/ui/separator";
 import { templates } from "@/data/templates";
 import { ToolsHome } from "@/components/ToolsHome";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 const MarkdownEditor = lazy(() =>
   import("@/components/MarkdownEditor").then((module) => ({ default: module.MarkdownEditor })),
@@ -51,6 +52,14 @@ interface CompileWorkerMessage {
 }
 
 export default function App() {
+  return (
+    <ThemeProvider>
+      <ToolRouter />
+    </ThemeProvider>
+  );
+}
+
+function ToolRouter() {
   const [activeTool, setActiveTool] = useState<string | null>(null);
 
   if (!activeTool) {

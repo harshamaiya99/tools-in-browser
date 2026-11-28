@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Binary, FileCode2, FileText, Grid2X2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeProvider";
 import { tools } from "@/data/tools";
 
 interface ToolsHomeProps {
@@ -20,6 +21,7 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
         <div className="home-header-note">
           <span className="home-online-dot" />
           <span>Free to use</span>
+          <ThemeToggle />
         </div>
       </header>
 
