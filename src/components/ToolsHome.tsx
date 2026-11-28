@@ -1,5 +1,4 @@
-import { ArrowRight, ArrowUpRight, Binary, FileCode2, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, ShieldCheck, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Binary, FileCode2, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import { tools } from "@/data/tools";
 
@@ -69,7 +68,20 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
 
         <div className="home-tool-grid">
           {tools.map((tool) => (
-            <article key={tool.id} className="home-tool-card">
+            <article
+              key={tool.id}
+              className="home-tool-card"
+              role="button"
+              tabIndex={0}
+              aria-label={`Open ${tool.name}`}
+              onClick={() => onOpenTool(tool.id)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onOpenTool(tool.id);
+                }
+              }}
+            >
               <div className="home-tool-card-top">
                 <span className="home-tool-icon">
                   {tool.id === "markdown-editor"
@@ -84,28 +96,16 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
                             ? <ImageDown aria-hidden="true" />
                       : <FileCode2 aria-hidden="true" />}
                 </span>
+                <h3>{tool.name}</h3>
                 <span className="home-tool-category">{tool.category}</span>
-                <ArrowUpRight className="home-tool-external" aria-hidden="true" />
               </div>
-              <h3>{tool.name}</h3>
               <p>{tool.description}</p>
               <div className="home-tool-details">
                 {tool.details.map((detail) => <span key={detail}>{detail}</span>)}
               </div>
-              <Button className="home-tool-open" onClick={() => onOpenTool(tool.id)}>
-                Open tool <ArrowRight aria-hidden="true" />
-              </Button>
             </article>
           ))}
 
-          <div className="home-coming-card">
-            <span className="home-coming-sparkle"><Sparkles aria-hidden="true" /></span>
-            <div>
-              <h3>More tools are on the way</h3>
-              <p>This collection will keep growing. Check back for what’s next.</p>
-            </div>
-            <span className="home-coming-label">COMING SOON</span>
-          </div>
         </div>
       </section>
 
