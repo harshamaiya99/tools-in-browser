@@ -11,6 +11,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - `src/data/tools.ts`: metadata used to populate the tool directory.
 - `src/components/ui/`: shared shadcn-style UI components.
 - `src/components/Latex*.tsx`, `src/components/Toolbar.tsx`: LaTeX editor UI.
+- `src/components/MarkdownEditor.tsx`: Markdown editor, file actions, persistence, and sanitized live preview.
 - `src/tex.worker.ts`: Tectonic WebAssembly initialization, package loading, and compilation.
 - `src/data/templates.ts`: LaTeX starter documents.
 - `src/tex-assets/`: compatibility TeX files, fonts, and their license notices.
@@ -27,6 +28,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 
 - Add tool metadata to `src/data/tools.ts`; use a stable, kebab-case ID.
 - Keep each tool's UI and state in its own component/feature area.
+- Render Markdown through `marked` and sanitize generated HTML with DOMPurify before injecting it into the preview.
 - Wire the tool ID to its view in `src/App.tsx`.
 - Keep shared UI in `src/components/ui/` only when it is genuinely reusable.
 - Preserve responsive behavior and the existing dark visual language.

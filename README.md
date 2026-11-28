@@ -1,6 +1,6 @@
 # Tools in Browser
 
-A growing collection of small, browser-based tools. The current tool is a LaTeX editor with client-side PDF compilation and a live preview.
+A growing collection of small, browser-based tools. It currently includes a LaTeX editor with client-side PDF compilation and a Markdown editor with a live preview.
 
 ## Features
 
@@ -9,6 +9,8 @@ A growing collection of small, browser-based tools. The current tool is a LaTeX 
 - Preview and save generated PDFs.
 - Open and download `.tex` files, use starter templates, and keep editor content in browser storage.
 - Load supported TeX package sets and compatibility assets on demand.
+- Write Markdown with syntax highlighting, a sanitized live preview, starter templates, and `.md` file import/export.
+- Keep Markdown editor content in browser storage; documents are processed locally.
 
 Documents are compiled locally in the browser. The first compilation downloads the compiler WebAssembly and core TeX bundle (about 20 MB combined). Optional supported package sets and needed compatibility assets are loaded as required; downloaded package assets are cached by the browser.
 
@@ -37,12 +39,14 @@ src/
   components/
     ui/                  Shared shadcn-style UI primitives
     ToolsHome.tsx        Tool directory / landing page
+    MarkdownEditor.tsx   Markdown source editor and live preview
     Toolbar.tsx          LaTeX editor toolbar
     LatexEditorPane.tsx  Source editor and file actions
     LatexPreviewPane.tsx PDF preview and download
   data/
     tools.ts             Tool directory entries
     templates.ts         LaTeX starter documents
+    markdown-templates.ts Markdown starter documents
   tex-assets/
     fonts/               Compatibility font files and licenses
     texmf/               Project-specific TeX compatibility files

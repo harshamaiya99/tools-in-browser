@@ -194,6 +194,47 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .editor-home-button { width: 32px; height: 32px; }
 .editor-home-button > svg { width: 15px; height: 15px; }
 
+.markdown-brand-mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid #8eae9d3d; border-radius: 11px; background: #8eae9d13; color: #a4c5b2; }
+.markdown-loading { display: grid; place-items: center; color: #a4a2aa; font-size: 13px; }
+.markdown-brand-mark svg { width: 17px; height: 17px; }
+.markdown-toolbar-actions { gap: 5px; }
+.markdown-codemirror .cm-content { padding-bottom: 32px; }
+.markdown-codemirror .ͼe, .markdown-codemirror .ͼd { color: #d7a875; }
+.markdown-codemirror .ͼc { color: #9dc1a9; }
+.markdown-codemirror .ͼb { color: #b6a7d8; }
+.markdown-file-error { position: absolute; z-index: 4; right: 12px; bottom: 12px; left: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #7e3434; border-radius: 6px; background: #251617; padding: 8px 10px 8px 12px; color: #e4b2b2; font-size: 11px; box-shadow: 0 8px 24px #0005; }
+.markdown-file-error .error-dismiss { width: 25px; height: 25px; }
+.markdown-file-error .error-dismiss > svg { width: 13px; height: 13px; }
+.markdown-live-indicator { display: inline-flex; align-items: center; gap: 6px; color: #8cae95; font-size: 10px; }
+.markdown-live-indicator i { width: 6px; height: 6px; border-radius: 50%; background: #83b891; box-shadow: 0 0 8px #83b89166; }
+.markdown-preview-scroll { background: #111114; }
+.markdown-document { width: min(100%, 820px); margin: 0 auto; padding: clamp(24px, 5vw, 52px); color: #d0cfd5; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.markdown-document > :first-child { margin-top: 0; }
+.markdown-document h1, .markdown-document h2, .markdown-document h3, .markdown-document h4, .markdown-document h5, .markdown-document h6 { margin: 1.7em 0 .65em; color: #eeedf0; font-weight: 600; letter-spacing: -.035em; line-height: 1.3; }
+.markdown-document h1 { margin-top: 0; border-bottom: 1px solid #ffffff14; padding-bottom: .35em; font-size: 2em; }
+.markdown-document h2 { border-bottom: 1px solid #ffffff12; padding-bottom: .3em; font-size: 1.55em; }
+.markdown-document h3 { font-size: 1.25em; }
+.markdown-document h4, .markdown-document h5, .markdown-document h6 { font-size: 1em; }
+.markdown-document p, .markdown-document ul, .markdown-document ol, .markdown-document blockquote, .markdown-document table, .markdown-document pre { margin: 0 0 1.15em; }
+.markdown-document ul, .markdown-document ol { padding-left: 1.8em; }
+.markdown-document li { margin: .25em 0; }
+.markdown-document li > ul, .markdown-document li > ol { margin: .3em 0 0; }
+.markdown-document a { color: #e8ad72; text-decoration: underline; text-decoration-color: #e8ad7266; text-underline-offset: 3px; }
+.markdown-document a:hover { color: #f3c28f; }
+.markdown-document strong { color: #ecebef; font-weight: 600; }
+.markdown-document blockquote { border-left: 3px solid #8eae9d; padding: 1px 0 1px 16px; color: #a8a6ae; }
+.markdown-document blockquote > :last-child { margin-bottom: 0; }
+.markdown-document hr { height: 1px; margin: 1.8em 0; border: 0; background: #ffffff19; }
+.markdown-document code { border: 1px solid #ffffff12; border-radius: 4px; background: #1b1b20; padding: .15em .38em; color: #d8b48d; font-family: "DM Mono", monospace; font-size: .88em; }
+.markdown-document pre { overflow: auto; border: 1px solid #ffffff12; border-radius: 7px; background: #0c0c0f; padding: 15px 17px; line-height: 1.65; }
+.markdown-document pre code { border: 0; background: transparent; padding: 0; color: #d0cfd5; font-size: .9em; }
+.markdown-document table { display: block; width: 100%; overflow: auto; border-collapse: collapse; }
+.markdown-document th, .markdown-document td { border: 1px solid #ffffff19; padding: 7px 11px; text-align: left; }
+.markdown-document th { background: #1b1b20; color: #ecebef; font-weight: 600; }
+.markdown-document img { max-width: 100%; height: auto; border-radius: 5px; }
+.markdown-document input[type="checkbox"] { margin-right: 7px; accent-color: #8eae9d; }
+.markdown-drop-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 6px; border: 1px solid #8eae9d55; border-radius: 12px; background: #8eae9d1c; color: #a4c5b2; font-family: "DM Mono", monospace; font-size: 12px; font-weight: 500; }
+
 @media (max-width: 700px) {
   .toolbar { min-height: 58px; padding: 0 12px; }
   .toolbar-actions { gap: 1px; }

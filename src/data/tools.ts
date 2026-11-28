@@ -14,4 +14,11 @@ export const tools: BrowserTool[] = [
     description: "Write LaTeX, compile it in your browser, and preview the finished PDF beside your code.",
     details: ["Live PDF preview", "Private by design"],
   },
+  {
+    id: "markdown-editor",
+    name: "Markdown Editor",
+    category: "Writing",
+    description: "Write Markdown with syntax highlighting and see a clean, live preview as you type.",
+    details: ["Live preview", "Open and export .md"],
+  },
 ];

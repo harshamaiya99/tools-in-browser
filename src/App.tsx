@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Check, Command, Keyboard } from "lucide-react";
 import { LatexEditorPane, type EditorError } from "@/components/LatexEditorPane";
 import { LatexPreviewPane } from "@/components/LatexPreviewPane";
@@ -7,6 +7,10 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { Separator } from "@/components/ui/separator";
 import { templates } from "@/data/templates";
 import { ToolsHome } from "@/components/ToolsHome";
+
+const MarkdownEditor = lazy(() =>
+  import("@/components/MarkdownEditor").then((module) => ({ default: module.MarkdownEditor })),
+);
 
 const STORAGE_KEY = "latex-studio-source";
 
@@ -42,6 +46,18 @@ interface CompileWorkerMessage {
 
 export default function App() {
   const [activeTool, setActiveTool] = useState<string | null>(null);
+
+  if (!activeTool) {
+    return <ToolsHome onOpenTool={setActiveTool} />;
+  }
+
+  if (activeTool === "markdown-editor") {
+    return (
+      <Suspense fallback={<main className="markdown-loading">Opening Markdown Editor…</main>}>
+        <MarkdownEditor onBack={() => setActiveTool(null)} />
+      </Suspense>
+    );
+  }
 
   if (activeTool !== "latex-editor") {
     return <ToolsHome onOpenTool={setActiveTool} />;
