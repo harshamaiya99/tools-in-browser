@@ -572,6 +572,95 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 :root[data-theme="light"] .qr-result-footer { border-color: #e7e9ed; color: #737b87; }
 :root[data-theme="light"] .qr-error { border-color: #e6bcbc; background: #fff3f3; color: #8d3434; }
 
+.paint-app-shell { background: #0b0b0d; }
+.paint-toolbar { gap: 12px; }
+.paint-brand-mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid #d39a553d; border-radius: 11px; background: #d39a5512; color: #e5b46d; }
+.paint-brand-mark svg { width: 17px; height: 17px; }
+.paint-toolbar-actions { display: flex; align-items: center; gap: 7px; }
+.paint-toolbar-actions .toolbar-divider { margin: 0 3px; }
+.paint-export-button { height: 30px; gap: 7px; padding: 0 11px; font-size: 10px; }
+.paint-export-button svg { width: 13px; height: 13px; }
+.paint-workspace { display: flex; min-height: 0; flex: 1; }
+.paint-toolbox { z-index: 1; display: flex; width: 206px; flex: none; flex-direction: column; gap: 20px; overflow: auto; border-right: 1px solid hsl(var(--border)); background: #0d0d10; padding: 17px 14px; }
+.paint-tool-group { display: flex; flex-direction: column; gap: 10px; }
+.paint-group-label { display: flex; align-items: center; justify-content: space-between; color: #77757d; font-family: "DM Mono", monospace; font-size: 8px; letter-spacing: .1em; }
+.paint-group-label span { color: #c3c0c8; font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: 0; }
+.paint-tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.paint-tool-button { width: 42px; height: 38px; border: 1px solid #ffffff0d; border-radius: 6px; background: #ffffff04; color: #aaa8b0; }
+.paint-tool-button > svg { width: 16px; height: 16px; }
+.paint-tool-button:hover { border-color: #ffffff20; background: #ffffff09; color: #e1dfe4; }
+.paint-tool-selected, .paint-tool-selected:hover { border-color: #d39a554f; background: #d39a5518; color: #e5b46d; }
+.paint-color-picker-row { display: flex; align-items: center; gap: 9px; }
+.paint-color-input-wrap { display: grid; width: 34px; height: 34px; overflow: hidden; place-items: center; border: 1px solid #ffffff23; border-radius: 6px; background: #fff; cursor: pointer; }
+.paint-color-input-wrap input { width: 48px; height: 48px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.paint-color-value { color: #b7b4bd; font-family: "DM Mono", monospace; font-size: 9px; }
+.paint-palette { display: grid; grid-template-columns: repeat(4, 25px); gap: 7px; }
+.paint-color-swatch { width: 23px; height: 23px; border: 1px solid #ffffff30; border-radius: 6px; cursor: pointer; }
+.paint-color-swatch:hover { transform: scale(1.08); }
+.paint-color-active { outline: 2px solid #d39a55; outline-offset: 2px; }
+.paint-size-slider { width: 100%; height: 4px; accent-color: #d39a55; cursor: pointer; }
+.paint-fill-option { display: flex; align-items: center; gap: 7px; color: #b8b5bd; font-size: 10px; }
+.paint-fill-option input { accent-color: #d39a55; }
+.paint-toolbox-footer { display: flex; flex-direction: column; gap: 7px; margin-top: auto; border-top: 1px solid #ffffff10; padding-top: 13px; color: #77757d; font-family: "DM Mono", monospace; font-size: 8px; letter-spacing: .08em; }
+.paint-toolbox-footer strong { color: #aaa7b0; font-size: 9px; font-weight: 400; letter-spacing: 0; }
+.paint-clear-button { justify-content: flex-start; gap: 7px; margin: 4px -7px 0; padding: 0 7px; color: #aaa8b0; font-size: 10px; }
+.paint-clear-button:hover { color: #e18b8b; }
+.paint-clear-button > svg { width: 13px; height: 13px; }
+.paint-stage { position: relative; display: flex; min-width: 0; min-height: 0; flex: 1; align-items: center; flex-direction: column; justify-content: center; gap: 10px; overflow: auto; background-color: #161619; background-image: linear-gradient(45deg, #ffffff06 25%, transparent 25%), linear-gradient(-45deg, #ffffff06 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ffffff06 75%), linear-gradient(-45deg, transparent 75%, #ffffff06 75%); background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-size: 16px 16px; padding: 24px; }
+.paint-canvas-frame { display: grid; width: min(100%, 1050px); max-height: 100%; flex: 0 1 auto; place-items: center; overflow: hidden; background: #fff; box-shadow: 0 8px 32px #0007, 0 0 0 1px #0003; }
+.paint-canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; background: #fff; touch-action: none; cursor: crosshair; }
+.paint-canvas-eraser { cursor: cell; }
+.paint-stage-caption { color: #77757e; font-size: 9px; }
+.paint-error { position: absolute; z-index: 2; top: 12px; right: 12px; left: 12px; border: 1px solid #7e3434; border-radius: 6px; background: #251617; padding: 9px 11px; color: #e9b0b0; font-size: 10px; }
+
+@media (max-width: 700px) {
+  .paint-toolbar { padding: 0 10px; }
+  .paint-toolbar-actions { gap: 3px; }
+  .paint-toolbar-actions .toolbar-divider { margin: 0 1px; }
+  .paint-toolbox { width: 164px; padding: 13px 10px; }
+  .paint-stage { padding: 14px; }
+}
+
+@media (max-width: 460px) {
+  .paint-workspace { flex-direction: column; }
+  .paint-toolbox { width: 100%; flex: none; flex-direction: row; align-items: center; gap: 13px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid hsl(var(--border)); padding: 8px 10px; }
+  .paint-tool-group { flex: none; gap: 6px; }
+  .paint-group-label { font-size: 7px; }
+  .paint-tool-grid { display: flex; gap: 3px; }
+  .paint-tool-button { width: 32px; height: 30px; }
+  .paint-tool-button > svg { width: 14px; height: 14px; }
+  .paint-palette { display: flex; gap: 5px; }
+  .paint-color-swatch { width: 18px; height: 18px; flex: none; border-radius: 4px; }
+  .paint-color-input-wrap { width: 26px; height: 26px; }
+  .paint-color-input-wrap input { width: 38px; height: 38px; }
+  .paint-color-value, .paint-toolbox-footer, .paint-size-slider { display: none; }
+  .paint-workspace .paint-fill-option { flex: none; white-space: nowrap; }
+  .paint-stage { min-height: 0; padding: 10px; }
+  .paint-canvas-frame { width: 100%; max-height: none; flex: none; }
+}
+
+:root[data-theme="light"] .paint-app-shell { background: #f4f6f9; }
+:root[data-theme="light"] .paint-brand-mark { border-color: #c2874344; background: #d39a5514; color: #a46120; }
+:root[data-theme="light"] .paint-toolbox { border-color: #e0e3e8; background: #fff; }
+:root[data-theme="light"] .paint-group-label { color: #737b87; }
+:root[data-theme="light"] .paint-group-label span { color: #474e59; }
+:root[data-theme="light"] .paint-tool-button { border-color: #e3e5e9; background: #fafbfc; color: #626a76; }
+:root[data-theme="light"] .paint-tool-button:hover { border-color: #d2d6dd; background: #f0f2f5; color: #303641; }
+:root[data-theme="light"] .paint-tool-selected,
+:root[data-theme="light"] .paint-tool-selected:hover { border-color: #d9b18a; background: #fbf2e9; color: #995719; }
+:root[data-theme="light"] .paint-color-input-wrap { border-color: #d7dbe2; }
+:root[data-theme="light"] .paint-color-value { color: #515864; }
+:root[data-theme="light"] .paint-color-swatch { border-color: #0003; }
+:root[data-theme="light"] .paint-color-active { outline-color: #a95c1a; }
+:root[data-theme="light"] .paint-fill-option { color: #535b67; }
+:root[data-theme="light"] .paint-toolbox-footer { border-color: #e5e7eb; color: #767d88; }
+:root[data-theme="light"] .paint-toolbox-footer strong { color: #555d68; }
+:root[data-theme="light"] .paint-clear-button { color: #5d6571; }
+:root[data-theme="light"] .paint-stage { background-color: #e7e9ed; background-image: linear-gradient(45deg, #00000008 25%, transparent 25%), linear-gradient(-45deg, #00000008 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #00000008 75%), linear-gradient(-45deg, transparent 75%, #00000008 75%); }
+:root[data-theme="light"] .paint-canvas-frame { box-shadow: 0 8px 32px #2530471c, 0 0 0 1px #0002; }
+:root[data-theme="light"] .paint-stage-caption { color: #707783; }
+:root[data-theme="light"] .paint-error { border-color: #e6bcbc; background: #fff3f3; color: #8d3434; }
+
 @media (max-width: 700px) {
   :root[data-theme="light"] .home-art-window { box-shadow: 0 18px 50px #26324715; }
 }

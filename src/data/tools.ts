@@ -35,4 +35,11 @@ export const tools: BrowserTool[] = [
     description: "Turn text or a URL into a downloadable QR code, with adjustable image size and error correction.",
     details: ["Live preview", "Private browser-side generation"],
   },
+  {
+    id: "paint",
+    name: "Paint Studio",
+    category: "Creative",
+    description: "Sketch with a pencil, erase, draw shapes, import an image, and export your canvas as PNG.",
+    details: ["Undo and redo", "Private browser canvas"],
+  },
 ];

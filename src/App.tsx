@@ -18,6 +18,9 @@ const EncodingTool = lazy(() =>
 const QrCodeTool = lazy(() =>
   import("@/components/QrCodeTool").then((module) => ({ default: module.QrCodeTool })),
 );
+const PaintTool = lazy(() =>
+  import("@/components/PaintTool").then((module) => ({ default: module.PaintTool })),
+);
 
 const STORAGE_KEY = "latex-studio-source";
 
@@ -86,6 +89,14 @@ function ToolRouter() {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening QR Code Generator…</main>}>
         <QrCodeTool onBack={() => setActiveTool(null)} />
+      </Suspense>
+    );
+  }
+
+  if (activeTool === "paint") {
+    return (
+      <Suspense fallback={<main className="markdown-loading">Opening Paint Studio…</main>}>
+        <PaintTool onBack={() => setActiveTool(null)} />
       </Suspense>
     );
   }
