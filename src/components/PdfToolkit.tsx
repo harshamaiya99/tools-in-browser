@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { degrees, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import { ArrowDown, ArrowLeft, ArrowUp, Crop, Download, FileImage, FilePlus2, FileStack, FileText, Image, RotateCcw, RotateCw, Scissors, ShieldCheck, Stamp, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Crop, Download, FileArchive, FileImage, FilePlus2, FileStack, FileText, Image, RotateCcw, RotateCw, Scissors, ShieldCheck, Stamp, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeProvider";
 
@@ -24,9 +24,18 @@ interface PdfOutput {
   size: number;
   pageCount: number;
   format: "PDF" | "JPEG";
+  sizeChange?: number;
 }
 
-type PdfMode = "merge" | "split" | "extract" | "organize" | "rotate-crop" | "annotate" | "images-to-pdf" | "pdf-to-jpg";
+type PdfMode = "merge" | "split" | "extract" | "organize" | "compress" | "rotate-crop" | "annotate" | "images-to-pdf" | "pdf-to-jpg";
+
+const compressionPresets = {
+  balanced: { dpi: 120, quality: 0.72, label: "Balanced" },
+  smaller: { dpi: 90, quality: 0.58, label: "Smaller file" },
+  clearer: { dpi: 160, quality: 0.84, label: "Clearer text and images" },
+} as const;
+
+type CompressionPreset = keyof typeof compressionPresets;
 
 const pdfTools: Array<{
   id: PdfMode;
@@ -39,6 +48,7 @@ const pdfTools: Array<{
   { id: "split", title: "Split PDF", description: "Separate selected page ranges into individual PDF files.", action: "Choose a PDF", Icon: Scissors },
   { id: "extract", title: "Extract pages", description: "Select specific pages and save them together as a new PDF.", action: "Choose a PDF", Icon: FileStack },
   { id: "organize", title: "Organize PDF", description: "Reorder pages or remove the ones you don't need.", action: "Choose a PDF", Icon: FileText },
+  { id: "compress", title: "Compress PDF", description: "Reduce file size by optimizing page image quality and resolution.", action: "Choose a PDF", Icon: FileArchive },
   { id: "rotate-crop", title: "Rotate & crop", description: "Rotate pages and trim their margins by percentage.", action: "Choose a PDF", Icon: Crop },
   { id: "annotate", title: "Page numbers & watermark", description: "Add page numbering and a text watermark to every page.", action: "Choose a PDF", Icon: Stamp },
   { id: "images-to-pdf", title: "Images to PDF", description: "Turn JPG, PNG, and other browser-supported images into PDF pages.", action: "Choose images", Icon: Image },
@@ -137,6 +147,8 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
   const [cropPercent, setCropPercent] = useState(0);
   const [numberPages, setNumberPages] = useState(false);
   const [watermark, setWatermark] = useState("");
+  const [compressionPreset, setCompressionPreset] = useState<CompressionPreset>("balanced");
+  const [compressionProgress, setCompressionProgress] = useState("");
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [draggedPageIndex, setDraggedPageIndex] = useState<number | null>(null);
@@ -220,6 +232,10 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
   const addFiles = async (fileList: FileList | File[]) => {
     const files = Array.from(fileList);
     if (!files.length || busy) return;
+    if (activeMode === "compress" && files.length > 1) {
+      setError("Choose one PDF at a time to compress.");
+      return;
+    }
 
     setBusy(true);
     setError(null);
@@ -459,6 +475,8 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
         canvas.height = Math.ceil(viewport.height);
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Your browser could not create an image canvas.");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: context, viewport }).promise;
         const blob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob((result) => result ? resolve(result) : reject(new Error(`Could not render page ${pageNumber} as an image.`)), "image/jpeg", 0.9);
@@ -482,6 +500,84 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
       setError(cause instanceof Error ? cause.message : "Could not convert the PDF pages to JPEG images.");
     } finally {
       if (pdf) await pdf.destroy();
+      setBusy(false);
+    }
+  };
+
+  const compressPdf = async () => {
+    if (sources.length !== 1 || busy) return;
+    const source = sources[0];
+    setBusy(true);
+    setError(null);
+    setCompressionProgress("Preparing pages…");
+    clearOutputs();
+    let pdf: PDFDocumentProxy | null = null;
+    try {
+      const [{ getDocument, GlobalWorkerOptions }, worker] = await Promise.all([
+        import("pdfjs-dist"),
+        import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+      ]);
+      GlobalWorkerOptions.workerSrc = worker.default;
+      pdf = await getDocument({ data: new Uint8Array(source.bytes) }).promise;
+      const preset = compressionPresets[compressionPreset];
+      const outputDocument = await PDFDocument.create();
+
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        setCompressionProgress(`Optimizing page ${pageNumber} of ${pdf.numPages}…`);
+        const page = await pdf.getPage(pageNumber);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const requestedScale = preset.dpi / 72;
+        const pixelLimitScale = Math.sqrt(12_000_000 / (baseViewport.width * baseViewport.height));
+        const viewport = page.getViewport({ scale: Math.min(requestedScale, pixelLimitScale) });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        try {
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Your browser could not create an image canvas.");
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: context, viewport }).promise;
+          const jpegBytes = await new Promise<Uint8Array>((resolve, reject) => {
+            canvas.toBlob(async (blob) => {
+              if (!blob) {
+                reject(new Error(`Could not optimize page ${pageNumber} as an image.`));
+                return;
+              }
+              resolve(new Uint8Array(await blob.arrayBuffer()));
+            }, "image/jpeg", preset.quality);
+          });
+          const image = await outputDocument.embedJpg(jpegBytes);
+          const outputPage = outputDocument.addPage([baseViewport.width, baseViewport.height]);
+          outputPage.drawImage(image, {
+            x: 0,
+            y: 0,
+            width: baseViewport.width,
+            height: baseViewport.height,
+          });
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      }
+
+      const bytes = await outputDocument.save();
+      const output: PdfOutput = {
+        id: `${Date.now()}-compressed`,
+        name: "compressed.pdf",
+        url: URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })),
+        size: bytes.byteLength,
+        pageCount: pdf.numPages,
+        format: "PDF",
+        sizeChange: Math.round((1 - bytes.byteLength / source.bytes.byteLength) * 100),
+      };
+      outputsRef.current = [output];
+      setOutputs([output]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not compress the PDF.");
+    } finally {
+      if (pdf) await pdf.destroy();
+      setCompressionProgress("");
       setBusy(false);
     }
   };
@@ -517,6 +613,8 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     setCropPercent(0);
     setNumberPages(false);
     setWatermark("");
+    setCompressionPreset("balanced");
+    setCompressionProgress("");
     setError(null);
   };
 
@@ -768,6 +866,39 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
               </section>
             )}
 
+            {activeMode === "compress" && (
+              <section className="pdf-toolkit-card pdf-toolkit-compress-card">
+                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">COMPRESSION LEVEL</span></div>
+                <div className="pdf-toolkit-compress-body">
+                  <label htmlFor="pdf-compression-preset">Image quality</label>
+                  <select
+                    id="pdf-compression-preset"
+                    className="pdf-toolkit-compression-select"
+                    value={compressionPreset}
+                    onChange={(event) => {
+                      clearOutputs();
+                      const value = event.currentTarget.value;
+                      if (value === "balanced" || value === "smaller" || value === "clearer") {
+                        setCompressionPreset(value);
+                      }
+                    }}
+                    disabled={!pages.length || busy}
+                  >
+                    {Object.entries(compressionPresets).map(([value, preset]) => (
+                      <option key={value} value={value}>{preset.label} · {preset.dpi} DPI</option>
+                    ))}
+                  </select>
+                  <p className="pdf-toolkit-compress-warning">
+                    Pages are converted to images. Text will no longer be selectable or searchable, and quality may decrease. Already-optimized PDFs may not get smaller.
+                  </p>
+                  {compressionProgress && <span className="pdf-toolkit-compress-progress" role="status">{compressionProgress}</span>}
+                </div>
+                <Button className="pdf-toolkit-primary-action" onClick={() => void compressPdf()} disabled={sources.length !== 1 || busy}>
+                  <FileArchive aria-hidden="true" /> {busy ? "Compressing…" : "Compress PDF"}
+                </Button>
+              </section>
+            )}
+
             {(activeMode === "rotate-crop" || activeMode === "annotate") && (
               <section className="pdf-toolkit-card pdf-toolkit-enhance-card">
                 <div className="pdf-toolkit-card-heading"><span className="pane-kicker">{activeMode === "annotate" ? "PAGE NUMBERS & WATERMARK" : "ROTATION & CROP"}</span></div>
@@ -840,7 +971,17 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
                 <div className="pdf-toolkit-output-list">
                   {outputs.map((output) => (
                     <a className="pdf-toolkit-output" key={output.id} href={output.url} download={output.name} target={output.format === "PDF" ? undefined : "_blank"} rel="noreferrer">
-                      <span>{output.format === "PDF" ? <FileText aria-hidden="true" /> : <FileImage aria-hidden="true" />}<span><strong>{output.name}</strong><small>{output.format === "PDF" ? `${output.pageCount} ${output.pageCount === 1 ? "page" : "pages"} · ` : "JPEG image · "}{(output.size / 1024).toFixed(0)} KB</small></span></span>
+                      <span>
+                        {output.format === "PDF" ? <FileText aria-hidden="true" /> : <FileImage aria-hidden="true" />}
+                        <span>
+                          <strong>{output.name}</strong>
+                          <small>
+                            {output.format === "PDF" ? `${output.pageCount} ${output.pageCount === 1 ? "page" : "pages"} · ` : "JPEG image · "}
+                            {(output.size / 1024).toFixed(0)} KB
+                            {output.sizeChange !== undefined && ` · ${output.sizeChange === 0 ? "same size" : `${Math.abs(output.sizeChange)}% ${output.sizeChange > 0 ? "smaller" : "larger"}`}`}
+                          </small>
+                        </span>
+                      </span>
                       <Download aria-hidden="true" />
                     </a>
                   ))}

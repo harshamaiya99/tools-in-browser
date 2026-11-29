@@ -467,6 +467,13 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .pdf-toolkit-enhance-body > input:not([type="checkbox"]) { height: 33px; border: 1px solid #ffffff16; border-radius: 5px; outline: none; background: #151518; padding: 0 9px; color: #d3d1d8; font: inherit; font-size: 10px; }
 .pdf-toolkit-enhance-body > input:not([type="checkbox"]):focus-visible { border-color: #85b7a466; }
 .pdf-toolkit-enhance-body > input::placeholder { color: #65636b; }
+.pdf-toolkit-compress-body { display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 8px; }
+.pdf-toolkit-compress-body > label { color: #aaa8af; font-size: 9px; }
+.pdf-toolkit-compression-select { width: 100%; height: 34px; border: 1px solid #ffffff16; border-radius: 5px; outline: none; background: #151518; padding: 0 9px; color: #d3d1d8; font: inherit; font-size: 9px; }
+.pdf-toolkit-compression-select:focus-visible { border-color: #85b7a466; }
+.pdf-toolkit-compression-select:disabled { opacity: .6; cursor: not-allowed; }
+.pdf-toolkit-compress-warning { margin: 2px 0 0; color: #a08a6d; font-size: 8px; line-height: 1.55; }
+.pdf-toolkit-compress-progress { color: #8eae9d; font-size: 8px; }
 .pdf-toolkit-split-body { display: flex; flex-direction: column; }
 .pdf-toolkit-split-body > p { padding-bottom: 11px; }
 .pdf-toolkit-split-body > label { margin: 0 13px 6px; color: #aaa8af; font-size: 9px; }
@@ -519,7 +526,8 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .pdf-toolkit-side { align-self: start; overflow: visible; }
 .pdf-toolkit-actions-card .pdf-toolkit-primary-action,
 .pdf-toolkit-split-card .pdf-toolkit-primary-action,
-.pdf-toolkit-enhance-card .pdf-toolkit-primary-action { margin: 12px 13px 13px; }
+.pdf-toolkit-enhance-card .pdf-toolkit-primary-action,
+.pdf-toolkit-compress-card .pdf-toolkit-primary-action { margin: 12px 13px 13px; }
 .pdf-toolkit-output-list { overflow: visible; }
 
 @media (max-width: 1100px) and (min-width: 701px) {
@@ -879,6 +887,10 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 :root[data-theme="light"] .pdf-toolkit-crop-controls span { color: #505763; }
 :root[data-theme="light"] .pdf-toolkit-enhance-body > input:not([type="checkbox"]) { border-color: #dfe2e8; background: #fff; color: #343a44; }
 :root[data-theme="light"] .pdf-toolkit-enhance-body > input::placeholder { color: #8b929d; }
+:root[data-theme="light"] .pdf-toolkit-compress-body > label { color: #505763; }
+:root[data-theme="light"] .pdf-toolkit-compression-select { border-color: #dfe2e8; background: #fff; color: #343a44; }
+:root[data-theme="light"] .pdf-toolkit-compress-warning { color: #806b4e; }
+:root[data-theme="light"] .pdf-toolkit-compress-progress { color: #58856c; }
 :root[data-theme="light"] .pdf-toolkit-output { border-color: #e7e9ed; background: #fff; }
 :root[data-theme="light"] .pdf-toolkit-output:hover { border-color: #b6c1d5; background: #f8f9fb; }
 :root[data-theme="light"] .pdf-toolkit-page-preview-placeholder { color: #8b929d; }

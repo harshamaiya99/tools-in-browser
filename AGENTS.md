@@ -17,7 +17,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - `src/components/QrCodeTool.tsx`: browser-side QR generation controls, preview, and PNG download.
 - `src/components/PaintTool.tsx`: canvas drawing tools, history, image import, and PNG export.
 - `src/components/ImageCompressorTool.tsx`: browser-side image resizing, format conversion, compression, and download.
-- `src/components/PdfToolkit.tsx`: browser-side PDF merging, page extraction with previews, visual page reordering/deletion, range splitting, page enhancements, and image/PDF conversion.
+- `src/components/PdfToolkit.tsx`: browser-side PDF merging, page extraction with previews, visual page reordering/deletion, range splitting, image-based PDF compression, page enhancements, and image/PDF conversion.
 - `src/tex.worker.ts`: Tectonic WebAssembly initialization, package loading, and compilation.
 - `src/data/templates.ts`: LaTeX starter documents.
 - `src/tex-assets/`: compatibility TeX files, fonts, and their license notices.
