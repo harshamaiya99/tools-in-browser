@@ -4,6 +4,7 @@ A growing collection of small, browser-based tools. It currently includes a LaTe
 
 Choose dark or light appearance with the theme button in the header; the preference is saved in this browser.
 Each tool has a URL hash route, so you can refresh a tool page or share its link without requiring server-side route handling.
+The home page includes category filters and search to find tools quickly; tool content is processed in the browser and not uploaded.
 
 ## Live app
 

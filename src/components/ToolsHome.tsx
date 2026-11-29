@@ -1,4 +1,5 @@
-import { ArrowRight, Binary, FileCode2, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowRight, Binary, FileCode2, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import { tools } from "@/data/tools";
 
@@ -7,6 +8,19 @@ interface ToolsHomeProps {
 }
 
 export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [search, setSearch] = useState("");
+  const categories = useMemo(() => ["All", ...new Set(tools.map((tool) => tool.category))], []);
+  const filteredTools = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return tools.filter((tool) => {
+      const matchesCategory = activeCategory === "All" || tool.category === activeCategory;
+      const matchesSearch = !query || [tool.name, tool.category, tool.description, ...tool.details]
+        .some((value) => value.toLowerCase().includes(query));
+      return matchesCategory && matchesSearch;
+    });
+  }, [activeCategory, search]);
+
   return (
     <main className="tools-home">
       <header className="home-header">
@@ -18,6 +32,9 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
           </span>
         </a>
         <div className="home-header-note">
+          <span className="home-privacy-badge" aria-label="Browser processed, no uploads" title="Browser processed · no uploads">
+            <ShieldCheck aria-hidden="true" /><span>Browser-processed · no uploads</span>
+          </span>
           <ThemeToggle />
         </div>
       </header>
@@ -50,7 +67,6 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
               </div>
             </div>
           </div>
-          <div className="home-art-badge"><ShieldCheck aria-hidden="true" /> Your files stay yours</div>
         </div>
       </section>
 
@@ -61,11 +77,42 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
             <h2>All tools</h2>
             <p>Choose a tool to start working.</p>
           </div>
-          <span className="home-tool-count">{String(tools.length).padStart(2, "0")} AVAILABLE</span>
+        </div>
+
+        <div className="home-tool-filters">
+          <div className="home-category-filters" role="group" aria-label="Filter tools by category">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`home-category-filter ${activeCategory === category ? "home-category-filter-active" : ""}`}
+                onClick={() => setActiveCategory(category)}
+                aria-pressed={activeCategory === category}
+              >
+                {category}
+              </button>
+            ))}
+            <span className="home-tool-count">{String(filteredTools.length).padStart(2, "0")} AVAILABLE</span>
+          </div>
+          <label className="home-tool-search">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+              placeholder="Search tools"
+              aria-label="Search tools"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch("")} aria-label="Clear search">
+                <X aria-hidden="true" />
+              </button>
+            )}
+          </label>
         </div>
 
         <div className="home-tool-grid">
-          {tools.map((tool) => (
+          {filteredTools.map((tool) => (
             <article
               key={tool.id}
               className="home-tool-card"
@@ -103,7 +150,13 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
               </div>
             </article>
           ))}
-
+          {filteredTools.length === 0 && (
+            <div className="home-tools-empty">
+              <strong>No tools found</strong>
+              <span>Try a different search or category.</span>
+              <button type="button" onClick={() => { setSearch(""); setActiveCategory("All"); }}>Show all tools</button>
+            </div>
+          )}
         </div>
       </section>
 
