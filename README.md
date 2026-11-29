@@ -1,6 +1,6 @@
 # Tools in Browser
 
-A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, a QR code generator, a simple paint tool, and an image compressor.
+A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, a QR code generator, a simple paint tool, an image compressor, and a PDF toolkit.
 
 Choose dark or light appearance with the theme button in the header; the preference is saved in this browser.
 Each tool has a URL hash route, so you can refresh a tool page or share its link without requiring server-side route handling.
@@ -27,6 +27,9 @@ Visit **[tools-in-browser.vercel.app](https://tools-in-browser.vercel.app/)** to
 - Paint drawings stay in browser memory and are not uploaded or saved automatically.
 - Resize images with their aspect ratio locked, convert to JPEG, WebP, or PNG, compare the output size, and download the result locally.
 - Image compression and preview happen in the browser; selected images are not uploaded or saved.
+- Choose a focused PDF task from the PDF Toolkit dashboard: merge PDFs, extract selected pages, visually reorder or delete pages, split by ranges, rotate/crop, add page numbers or watermarks, and convert images to PDF using `pdf-lib`; files are processed locally and are not uploaded.
+- Export PDF pages as JPEG images using a lazily loaded PDF.js renderer. PDF and image files are processed locally and are not uploaded.
+- Encrypted, damaged, or otherwise unsupported PDFs cannot be edited by the PDF Toolkit.
 
 Documents are compiled locally in the browser. The first compilation downloads the compiler WebAssembly and core TeX bundle (about 20 MB combined). Optional supported package sets and needed compatibility assets are loaded as required; downloaded package assets are cached by the browser.
 

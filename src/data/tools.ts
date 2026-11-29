@@ -49,4 +49,11 @@ export const tools: BrowserTool[] = [
     description: "Reduce image file size or dimensions while keeping the original aspect ratio.",
     details: ["JPEG, WebP, and PNG", "Aspect-ratio resize"],
   },
+  {
+    id: "pdf-toolkit",
+    name: "PDF Toolkit",
+    category: "Utilities",
+    description: "Merge, split, rotate, crop, and number PDF pages; add watermarks and convert PDFs or images.",
+    details: ["Page edits and enhancements", "PDF and image conversion"],
+  },
 ];

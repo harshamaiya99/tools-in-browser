@@ -25,6 +25,9 @@ const PaintTool = lazy(() =>
 const ImageCompressorTool = lazy(() =>
   import("@/components/ImageCompressorTool").then((module) => ({ default: module.ImageCompressorTool })),
 );
+const PdfToolkit = lazy(() =>
+  import("@/components/PdfToolkit").then((module) => ({ default: module.PdfToolkit })),
+);
 
 const STORAGE_KEY = "latex-studio-source";
 
@@ -135,6 +138,14 @@ function ToolRouter() {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Image Compressor…</main>}>
         <ImageCompressorTool onBack={goHome} />
+      </Suspense>
+    );
+  }
+
+  if (activeTool === "pdf-toolkit") {
+    return (
+      <Suspense fallback={<main className="markdown-loading">Opening PDF Toolkit…</main>}>
+        <PdfToolkit onBack={goHome} />
       </Suspense>
     );
   }

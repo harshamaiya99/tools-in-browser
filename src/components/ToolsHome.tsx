@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, Binary, FileCode2, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, Binary, FileCode2, FileStack, FileText, Grid2X2, ImageDown, Paintbrush, QrCode, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import { tools } from "@/data/tools";
 
@@ -139,7 +139,9 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
                           ? <Paintbrush aria-hidden="true" />
                           : tool.id === "image-compressor"
                             ? <ImageDown aria-hidden="true" />
-                      : <FileCode2 aria-hidden="true" />}
+                            : tool.id === "pdf-toolkit"
+                              ? <FileStack aria-hidden="true" />
+                              : <FileCode2 aria-hidden="true" />}
                 </span>
                 <h3>{tool.name}</h3>
                 <span className="home-tool-category">{tool.category}</span>

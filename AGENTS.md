@@ -17,6 +17,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - `src/components/QrCodeTool.tsx`: browser-side QR generation controls, preview, and PNG download.
 - `src/components/PaintTool.tsx`: canvas drawing tools, history, image import, and PNG export.
 - `src/components/ImageCompressorTool.tsx`: browser-side image resizing, format conversion, compression, and download.
+- `src/components/PdfToolkit.tsx`: browser-side PDF merging, page extraction with previews, visual page reordering/deletion, range splitting, page enhancements, and image/PDF conversion.
 - `src/tex.worker.ts`: Tectonic WebAssembly initialization, package loading, and compilation.
 - `src/data/templates.ts`: LaTeX starter documents.
 - `src/tex-assets/`: compatibility TeX files, fonts, and their license notices.
@@ -45,6 +46,8 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - Keep QR input local to the browser and do not persist or transmit it.
 - Keep Paint Studio drawings local to the browser; canvas drawing history is in-memory and should not be uploaded or persisted without an explicit product decision.
 - Keep Image Compressor inputs and processing local to the browser; do not upload or persist selected images.
+- Keep PDF Toolkit files and page operations local to the browser; do not upload or persist selected PDFs.
+- Keep PDF rendering dependencies lazy-loaded with the PDF Toolkit; do not initialize them from the home page.
 
 ## LaTeX compiler constraints
 
