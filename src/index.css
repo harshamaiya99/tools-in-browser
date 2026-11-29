@@ -474,6 +474,21 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .pdf-toolkit-compression-select:disabled { opacity: .6; cursor: not-allowed; }
 .pdf-toolkit-compress-warning { margin: 2px 0 0; color: #a08a6d; font-size: 8px; line-height: 1.55; }
 .pdf-toolkit-compress-progress { color: #8eae9d; font-size: 8px; }
+.pdf-toolkit-text-progress { display: block; padding: 0 13px 10px; }
+.pdf-toolkit-page-rotation { min-width: 24px; color: #8eae9d; font-family: "DM Mono", monospace; font-size: 8px; text-align: center; }
+.pdf-toolkit-sign-body,
+.pdf-toolkit-metadata-body { display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 8px; }
+.pdf-toolkit-sign-body > p { margin: 0 0 2px; color: #85838b; font-size: 8px; line-height: 1.55; }
+.pdf-toolkit-sign-canvas { display: block; width: 100%; height: auto; aspect-ratio: 3.2; border: 1px solid #ffffff20; border-radius: 5px; background: #fff; cursor: crosshair; touch-action: none; }
+.pdf-toolkit-sign-fields { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.pdf-toolkit-sign-fields > label,
+.pdf-toolkit-metadata-body > label { color: #aaa8af; font-size: 9px; }
+.pdf-toolkit-sign-fields > label { flex: none; }
+.pdf-toolkit-sign-fields .pdf-toolkit-compression-select { min-width: 140px; flex: 1; }
+.pdf-toolkit-metadata-body > input { width: 100%; height: 33px; border: 1px solid #ffffff16; border-radius: 5px; outline: none; background: #151518; padding: 0 9px; color: #d3d1d8; font: inherit; font-size: 10px; }
+.pdf-toolkit-metadata-body > input:focus-visible { border-color: #85b7a466; }
+.pdf-toolkit-sign-card .pdf-toolkit-primary-action,
+.pdf-toolkit-metadata-card .pdf-toolkit-primary-action { margin: 12px 13px 13px; }
 .pdf-toolkit-split-body { display: flex; flex-direction: column; }
 .pdf-toolkit-split-body > p { padding-bottom: 11px; }
 .pdf-toolkit-split-body > label { margin: 0 13px 6px; color: #aaa8af; font-size: 9px; }
@@ -510,9 +525,15 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .pdf-toolkit-tile-split .pdf-toolkit-tile-icon,
 .pdf-toolkit-tile-organize .pdf-toolkit-tile-icon { border-color: #ed815b3a; background: #ed815b12; color: #e98763; }
 .pdf-toolkit-tile-rotate-crop .pdf-toolkit-tile-icon,
-.pdf-toolkit-tile-annotate .pdf-toolkit-tile-icon { border-color: #ba83c341; background: #ba83c312; color: #b985c5; }
+.pdf-toolkit-tile-watermark .pdf-toolkit-tile-icon { border-color: #ba83c341; background: #ba83c312; color: #b985c5; }
 .pdf-toolkit-tile-images-to-pdf .pdf-toolkit-tile-icon { border-color: #d3a84a40; background: #d3a84a12; color: #d6ad50; }
 .pdf-toolkit-tile-pdf-to-jpg .pdf-toolkit-tile-icon { border-color: #7a9cd144; background: #7a9cd114; color: #84a1ce; }
+.pdf-toolkit-tile-compress .pdf-toolkit-tile-icon,
+.pdf-toolkit-tile-rotate-pages .pdf-toolkit-tile-icon { border-color: #84a6d144; background: #84a6d114; color: #84a6d1; }
+.pdf-toolkit-tile-sign .pdf-toolkit-tile-icon,
+.pdf-toolkit-tile-metadata .pdf-toolkit-tile-icon { border-color: #d3a84a40; background: #d3a84a12; color: #d6ad50; }
+.pdf-toolkit-tile-pdf-to-png .pdf-toolkit-tile-icon,
+.pdf-toolkit-tile-extract-text .pdf-toolkit-tile-icon { border-color: #85b7a426; background: #85b7a40d; color: #91b9a2; }
 .pdf-toolkit-dashboard > .pdf-toolkit-local-note { margin-top: 20px; font-size: 9px; }
 .pdf-toolkit-heading-actions { display: flex; flex: none; align-items: center; gap: 7px; }
 .pdf-toolkit-heading-actions .pane-action-button { height: 31px; }
@@ -891,6 +912,12 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 :root[data-theme="light"] .pdf-toolkit-compression-select { border-color: #dfe2e8; background: #fff; color: #343a44; }
 :root[data-theme="light"] .pdf-toolkit-compress-warning { color: #806b4e; }
 :root[data-theme="light"] .pdf-toolkit-compress-progress { color: #58856c; }
+:root[data-theme="light"] .pdf-toolkit-page-rotation { color: #58856c; }
+:root[data-theme="light"] .pdf-toolkit-sign-body > p { color: #69717e; }
+:root[data-theme="light"] .pdf-toolkit-sign-fields > label,
+:root[data-theme="light"] .pdf-toolkit-metadata-body > label { color: #505763; }
+:root[data-theme="light"] .pdf-toolkit-sign-canvas { border-color: #dfe2e8; }
+:root[data-theme="light"] .pdf-toolkit-metadata-body > input { border-color: #dfe2e8; background: #fff; color: #343a44; }
 :root[data-theme="light"] .pdf-toolkit-output { border-color: #e7e9ed; background: #fff; }
 :root[data-theme="light"] .pdf-toolkit-output:hover { border-color: #b6c1d5; background: #f8f9fb; }
 :root[data-theme="light"] .pdf-toolkit-page-preview-placeholder { color: #8b929d; }
@@ -914,9 +941,16 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 :root[data-theme="light"] .pdf-toolkit-tile-split .pdf-toolkit-tile-icon,
 :root[data-theme="light"] .pdf-toolkit-tile-organize .pdf-toolkit-tile-icon { border-color: #f0d7cf; background: #fff3ef; color: #d7704e; }
 :root[data-theme="light"] .pdf-toolkit-tile-rotate-crop .pdf-toolkit-tile-icon,
-:root[data-theme="light"] .pdf-toolkit-tile-annotate .pdf-toolkit-tile-icon { border-color: #ead9ee; background: #faf2fc; color: #9c68a9; }
+:root[data-theme="light"] .pdf-toolkit-tile-watermark .pdf-toolkit-tile-icon { border-color: #ead9ee; background: #faf2fc; color: #9c68a9; }
+:root[data-theme="light"] .pdf-toolkit-tile-page-numbers .pdf-toolkit-tile-icon { border-color: #d8e4de; background: #f0f6f2; color: #58856c; }
 :root[data-theme="light"] .pdf-toolkit-tile-images-to-pdf .pdf-toolkit-tile-icon { border-color: #efe2c5; background: #fff9eb; color: #ad842b; }
 :root[data-theme="light"] .pdf-toolkit-tile-pdf-to-jpg .pdf-toolkit-tile-icon { border-color: #d9e2f1; background: #f1f5fb; color: #597ab0; }
+:root[data-theme="light"] .pdf-toolkit-tile-compress .pdf-toolkit-tile-icon,
+:root[data-theme="light"] .pdf-toolkit-tile-rotate-pages .pdf-toolkit-tile-icon { border-color: #d9e2f1; background: #f1f5fb; color: #597ab0; }
+:root[data-theme="light"] .pdf-toolkit-tile-sign .pdf-toolkit-tile-icon,
+:root[data-theme="light"] .pdf-toolkit-tile-metadata .pdf-toolkit-tile-icon { border-color: #efe2c5; background: #fff9eb; color: #ad842b; }
+:root[data-theme="light"] .pdf-toolkit-tile-pdf-to-png .pdf-toolkit-tile-icon,
+:root[data-theme="light"] .pdf-toolkit-tile-extract-text .pdf-toolkit-tile-icon { border-color: #d8e4de; background: #f0f6f2; color: #58856c; }
 
 .pdf-toolkit-page-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 12px; }
 .pdf-toolkit-page { position: relative; display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: 8px; border-color: #ffffff19; padding: 8px; cursor: grab; user-select: none; }

@@ -27,9 +27,9 @@ Visit **[tools-in-browser.vercel.app](https://tools-in-browser.vercel.app/)** to
 - Paint drawings stay in browser memory and are not uploaded or saved automatically.
 - Resize images with their aspect ratio locked, convert to JPEG, WebP, or PNG, compare the output size, and download the result locally.
 - Image compression and preview happen in the browser; selected images are not uploaded or saved.
-- Choose a focused PDF task from the PDF Toolkit dashboard: merge PDFs, extract selected pages, visually reorder or delete pages, split by ranges, rasterize pages to reduce PDF size, rotate/crop, add page numbers or watermarks, and convert images to PDF using `pdf-lib`; files are processed locally and are not uploaded. PDF compression converts pages to images, so text is no longer selectable or searchable.
-- Export PDF pages as JPEG images using a lazily loaded PDF.js renderer. PDF and image files are processed locally and are not uploaded.
-- Encrypted, damaged, or otherwise unsupported PDFs cannot be edited by the PDF Toolkit.
+- The PDF Toolkit provides 15 focused operations: merge, split, extract pages, organize, compress, rotate pages individually, rotate/crop all pages, add page numbers, watermark, sign, edit metadata, convert images to PDF, convert PDF pages to JPG or PNG, and extract selectable text. Files are processed locally and are not uploaded.
+- PDF compression converts pages to images, so text is no longer selectable or searchable; text extraction does not perform OCR on scanned pages. PDF conversion and previews use a lazily loaded PDF.js renderer.
+- PDF signatures are visual marks only, not cryptographic signatures. Encrypted, damaged, or otherwise unsupported PDFs cannot be edited by the PDF Toolkit.
 
 Documents are compiled locally in the browser. The first compilation downloads the compiler WebAssembly and core TeX bundle (about 20 MB combined). Optional supported package sets and needed compatibility assets are loaded as required; downloaded package assets are cached by the browser.
 

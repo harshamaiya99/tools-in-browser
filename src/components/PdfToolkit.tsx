@@ -23,11 +23,11 @@ interface PdfOutput {
   url: string;
   size: number;
   pageCount: number;
-  format: "PDF" | "JPEG";
+  format: "PDF" | "JPEG" | "PNG" | "TEXT";
   sizeChange?: number;
 }
 
-type PdfMode = "merge" | "split" | "extract" | "organize" | "compress" | "rotate-crop" | "annotate" | "images-to-pdf" | "pdf-to-jpg";
+type PdfMode = "merge" | "split" | "extract" | "organize" | "compress" | "rotate-pages" | "rotate-crop" | "page-numbers" | "watermark" | "sign" | "metadata" | "images-to-pdf" | "pdf-to-jpg" | "pdf-to-png" | "extract-text";
 
 const compressionPresets = {
   balanced: { dpi: 120, quality: 0.72, label: "Balanced" },
@@ -49,10 +49,16 @@ const pdfTools: Array<{
   { id: "extract", title: "Extract pages", description: "Select specific pages and save them together as a new PDF.", action: "Choose a PDF", Icon: FileStack },
   { id: "organize", title: "Organize PDF", description: "Reorder pages or remove the ones you don't need.", action: "Choose a PDF", Icon: FileText },
   { id: "compress", title: "Compress PDF", description: "Reduce file size by optimizing page image quality and resolution.", action: "Choose a PDF", Icon: FileArchive },
+  { id: "rotate-pages", title: "Rotate pages", description: "Rotate individual pages without changing the others.", action: "Choose a PDF", Icon: RotateCw },
   { id: "rotate-crop", title: "Rotate & crop", description: "Rotate pages and trim their margins by percentage.", action: "Choose a PDF", Icon: Crop },
-  { id: "annotate", title: "Page numbers & watermark", description: "Add page numbering and a text watermark to every page.", action: "Choose a PDF", Icon: Stamp },
+  { id: "page-numbers", title: "Add page numbers", description: "Add page numbers to every page of your PDF.", action: "Choose a PDF", Icon: FileText },
+  { id: "watermark", title: "Watermark PDF", description: "Stamp every page with custom watermark text.", action: "Choose a PDF", Icon: Stamp },
+  { id: "sign", title: "Sign PDF", description: "Draw a signature and place it on a page in your document.", action: "Choose a PDF", Icon: Stamp },
+  { id: "metadata", title: "Edit PDF metadata", description: "Update the document title, author, and subject.", action: "Choose a PDF", Icon: FileText },
   { id: "images-to-pdf", title: "Images to PDF", description: "Turn JPG, PNG, and other browser-supported images into PDF pages.", action: "Choose images", Icon: Image },
   { id: "pdf-to-jpg", title: "PDF to JPG", description: "Convert each page of a PDF into a downloadable JPG image.", action: "Choose a PDF", Icon: FileImage },
+  { id: "pdf-to-png", title: "PDF to PNG", description: "Convert each page of a PDF into a downloadable PNG image.", action: "Choose a PDF", Icon: FileImage },
+  { id: "extract-text", title: "Extract text", description: "Save selectable PDF text as a plain text file.", action: "Choose a PDF", Icon: FileText },
 ];
 
 function pageKey(page: PdfPage): string {
@@ -147,8 +153,15 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
   const [cropPercent, setCropPercent] = useState(0);
   const [numberPages, setNumberPages] = useState(false);
   const [watermark, setWatermark] = useState("");
+  const [pageRotations, setPageRotations] = useState<Map<string, number>>(new Map());
+  const [signatureData, setSignatureData] = useState<string | null>(null);
+  const [signaturePageKey, setSignaturePageKey] = useState("");
+  const [signatureDrawing, setSignatureDrawing] = useState(false);
+  const [metadataTitle, setMetadataTitle] = useState("");
+  const [metadataAuthor, setMetadataAuthor] = useState("");
+  const [metadataSubject, setMetadataSubject] = useState("");
   const [compressionPreset, setCompressionPreset] = useState<CompressionPreset>("balanced");
-  const [compressionProgress, setCompressionProgress] = useState("");
+  const [operationProgress, setOperationProgress] = useState("");
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [draggedPageIndex, setDraggedPageIndex] = useState<number | null>(null);
@@ -156,6 +169,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
   const [previewError, setPreviewError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pageCanvasesRef = useRef<Map<string, HTMLCanvasElement>>(new Map());
+  const signatureCanvasRef = useRef<HTMLCanvasElement>(null);
   const pageSignature = pages.map(pageKey).sort().join("|");
   const sourceIdRef = useRef(0);
   const outputsRef = useRef<PdfOutput[]>([]);
@@ -232,8 +246,8 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
   const addFiles = async (fileList: FileList | File[]) => {
     const files = Array.from(fileList);
     if (!files.length || busy) return;
-    if (activeMode === "compress" && files.length > 1) {
-      setError("Choose one PDF at a time to compress.");
+    if (activeMode !== "merge" && activeMode !== "images-to-pdf" && files.length > 1) {
+      setError("Choose one file at a time for this tool.");
       return;
     }
 
@@ -288,6 +302,9 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
           pageIndex,
         }))),
       ]);
+      if (activeMode === "sign" && loaded[0]) {
+        setSignaturePageKey(`${loaded[0].id}:0`);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not read the selected PDF files.");
     } finally {
@@ -301,6 +318,11 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     setSources((current) => current.filter((source) => source.id !== sourceId));
     setPages((current) => current.filter((page) => page.sourceId !== sourceId));
     setSelectedPages((current) => new Set([...current].filter((key) => !key.startsWith(`${sourceId}:`))));
+    setPageRotations((current) => new Map([...current].filter(([key]) => !key.startsWith(`${sourceId}:`))));
+    if (signaturePageKey.startsWith(`${sourceId}:`)) {
+      setSignaturePageKey("");
+      clearSignature();
+    }
     setError(null);
   };
 
@@ -309,6 +331,11 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     const removed = pages[pageIndex];
     if (removed) setSelectedPages((current) => {
       const next = new Set(current);
+      next.delete(pageKey(removed));
+      return next;
+    });
+    if (removed) setPageRotations((current) => {
+      const next = new Map(current);
       next.delete(pageKey(removed));
       return next;
     });
@@ -351,9 +378,14 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
 
     if (applyEdits) {
       const font = await outputDocument.embedFont(StandardFonts.Helvetica);
+      const signatureBytes = activeMode === "sign" && signatureData
+        ? Uint8Array.from(atob(signatureData.split(",")[1]), (character) => character.charCodeAt(0))
+        : null;
+      const signatureImage = signatureBytes ? await outputDocument.embedPng(signatureBytes) : null;
       for (const [index, page] of outputDocument.getPages().entries()) {
-        if (rotation) {
-          page.setRotation(degrees((page.getRotation().angle + rotation + 360) % 360));
+        const pageRotation = rotation + (activeMode === "rotate-pages" ? pageRotations.get(pageKey(selectedPages[index])) ?? 0 : 0);
+        if (pageRotation) {
+          page.setRotation(degrees((page.getRotation().angle + pageRotation + 360) % 360));
         }
 
         if (cropPercent > 0) {
@@ -395,6 +427,21 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
             rotate: degrees(-35),
           });
         }
+        if (signatureImage && pageKey(selectedPages[index]) === signaturePageKey) {
+          const signatureWidth = Math.min(170, box.width * 0.35);
+          const signatureHeight = signatureWidth * signatureImage.height / signatureImage.width;
+          page.drawImage(signatureImage, {
+            x: box.x + (box.width - signatureWidth) / 2,
+            y: box.y + 24,
+            width: signatureWidth,
+            height: signatureHeight,
+          });
+        }
+      }
+      if (activeMode === "metadata") {
+        outputDocument.setTitle(metadataTitle.trim());
+        outputDocument.setAuthor(metadataAuthor.trim());
+        outputDocument.setSubject(metadataSubject.trim());
       }
     }
 
@@ -430,7 +477,12 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
           : activeMode === "images-to-pdf"
             ? "images.pdf"
             : "edited-document.pdf";
-      const applyEnhancements = activeMode === "rotate-crop" || activeMode === "annotate";
+      const applyEnhancements = activeMode === "rotate-crop"
+        || activeMode === "rotate-pages"
+        || activeMode === "page-numbers"
+        || activeMode === "watermark"
+        || activeMode === "sign"
+        || activeMode === "metadata";
       const output = await createPdf(pagesToExport, fileName, applyEnhancements);
       outputsRef.current = [output];
       setOutputs([output]);
@@ -441,7 +493,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const exportAsJpegs = async () => {
+  const exportAsImages = async (format: "JPEG" | "PNG") => {
     if (!pages.length || busy) return;
     setBusy(true);
     setError(null);
@@ -449,7 +501,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     const created: PdfOutput[] = [];
     let pdf: { destroy: () => Promise<void>; numPages: number } | null = null;
     try {
-      const applyEnhancements = activeMode === "rotate-crop" || activeMode === "annotate";
+      const applyEnhancements = activeMode === "rotate-crop" || activeMode === "page-numbers" || activeMode === "watermark";
       const editedPdf = await createPdf(pages, "render-source.pdf", applyEnhancements);
       let pdfBytes: Uint8Array;
       try {
@@ -478,17 +530,18 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
         context.fillStyle = "#fff";
         context.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: context, viewport }).promise;
+        const mimeType = format === "JPEG" ? "image/jpeg" : "image/png";
         const blob = await new Promise<Blob>((resolve, reject) => {
-          canvas.toBlob((result) => result ? resolve(result) : reject(new Error(`Could not render page ${pageNumber} as an image.`)), "image/jpeg", 0.9);
+          canvas.toBlob((result) => result ? resolve(result) : reject(new Error(`Could not render page ${pageNumber} as an image.`)), mimeType, format === "JPEG" ? 0.9 : undefined);
         });
         const url = URL.createObjectURL(blob);
         created.push({
           id: `${Date.now()}-${pageNumber}`,
-          name: `page-${String(pageNumber).padStart(3, "0")}.jpg`,
+          name: `page-${String(pageNumber).padStart(3, "0")}.${format === "JPEG" ? "jpg" : "png"}`,
           url,
           size: blob.size,
           pageCount: 1,
-          format: "JPEG",
+          format,
         });
         canvas.width = 0;
         canvas.height = 0;
@@ -504,12 +557,61 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const extractPdfText = async () => {
+    if (!sources.length || busy) return;
+    setBusy(true);
+    setError(null);
+    clearOutputs();
+    let pdf: PDFDocumentProxy | null = null;
+    try {
+      const [{ getDocument, GlobalWorkerOptions }, worker] = await Promise.all([
+        import("pdfjs-dist"),
+        import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+      ]);
+      GlobalWorkerOptions.workerSrc = worker.default;
+      pdf = await getDocument({ data: new Uint8Array(sources[0].bytes) }).promise;
+      const pageTexts: string[] = [];
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        setOperationProgress(`Extracting text from page ${pageNumber} of ${pdf.numPages}…`);
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const text = content.items
+          .flatMap((item) => "str" in item ? [item.str] : [])
+          .join(" ")
+          .replace(/[ \t]+/g, " ")
+          .trim();
+        pageTexts.push(`--- Page ${pageNumber} ---\n${text}`);
+      }
+      const text = pageTexts.join("\n\n");
+      if (!text.replace(/--- Page \d+ ---/g, "").trim()) {
+        throw new Error("No selectable text was found. Scanned pages need OCR, which this tool does not provide.");
+      }
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const output: PdfOutput = {
+        id: `${Date.now()}-text`,
+        name: "extracted-text.txt",
+        url: URL.createObjectURL(blob),
+        size: blob.size,
+        pageCount: pdf.numPages,
+        format: "TEXT",
+      };
+      outputsRef.current = [output];
+      setOutputs([output]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not extract text from the PDF.");
+    } finally {
+      if (pdf) await pdf.destroy();
+      setOperationProgress("");
+      setBusy(false);
+    }
+  };
+
   const compressPdf = async () => {
     if (sources.length !== 1 || busy) return;
     const source = sources[0];
     setBusy(true);
     setError(null);
-    setCompressionProgress("Preparing pages…");
+    setOperationProgress("Preparing pages…");
     clearOutputs();
     let pdf: PDFDocumentProxy | null = null;
     try {
@@ -523,7 +625,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
       const outputDocument = await PDFDocument.create();
 
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-        setCompressionProgress(`Optimizing page ${pageNumber} of ${pdf.numPages}…`);
+        setOperationProgress(`Optimizing page ${pageNumber} of ${pdf.numPages}…`);
         const page = await pdf.getPage(pageNumber);
         const baseViewport = page.getViewport({ scale: 1 });
         const requestedScale = preset.dpi / 72;
@@ -577,7 +679,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
       setError(cause instanceof Error ? cause.message : "Could not compress the PDF.");
     } finally {
       if (pdf) await pdf.destroy();
-      setCompressionProgress("");
+      setOperationProgress("");
       setBusy(false);
     }
   };
@@ -613,9 +715,30 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
     setCropPercent(0);
     setNumberPages(false);
     setWatermark("");
+    setPageRotations(new Map());
+    setSignatureData(null);
+    const signatureCanvas = signatureCanvasRef.current;
+    signatureCanvas?.getContext("2d")?.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+    setSignaturePageKey("");
+    setMetadataTitle("");
+    setMetadataAuthor("");
+    setMetadataSubject("");
     setCompressionPreset("balanced");
-    setCompressionProgress("");
+    setOperationProgress("");
     setError(null);
+  };
+
+  const finishSignature = () => {
+    setSignatureDrawing(false);
+    const canvas = signatureCanvasRef.current;
+    if (canvas) setSignatureData(canvas.toDataURL("image/png"));
+  };
+
+  const clearSignature = () => {
+    const canvas = signatureCanvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (canvas && context) context.clearRect(0, 0, canvas.width, canvas.height);
+    setSignatureData(null);
   };
 
   const startMode = (mode: PdfMode) => {
@@ -678,7 +801,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
               size="sm"
               className="pane-action-button"
               onClick={clearAll}
-              disabled={busy || (!sources.length && !outputs.length && !splitRanges && rotation === 0 && cropPercent === 0 && !numberPages && !watermark)}
+              disabled={busy || (!sources.length && !outputs.length && !splitRanges && rotation === 0 && cropPercent === 0 && !numberPages && !watermark && pageRotations.size === 0 && !signatureData && !metadataTitle && !metadataAuthor && !metadataSubject && compressionPreset === "balanced")}
             >
               <Trash2 aria-hidden="true" /> Clear
             </Button>
@@ -809,18 +932,63 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
                           <strong>Page {page.pageIndex + 1}</strong>
                           <span title={source?.file.name}>{source?.file.name ?? "PDF"}</span>
                         </span>
-                        {(activeMode === "merge" || activeMode === "organize") && (
+                        {(activeMode === "merge" || activeMode === "organize" || activeMode === "rotate-pages") && (
                           <div className="pdf-toolkit-page-actions">
-                            <Button variant="ghost" size="icon" className="pdf-toolkit-icon-button" onClick={() => movePage(index, -1)} disabled={index === 0 || busy} aria-label={`Move page ${index + 1} up`} title="Move up">
-                              <ArrowUp aria-hidden="true" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="pdf-toolkit-icon-button" onClick={() => movePage(index, 1)} disabled={index === pages.length - 1 || busy} aria-label={`Move page ${index + 1} down`} title="Move down">
-                              <ArrowDown aria-hidden="true" />
-                            </Button>
+                            {(activeMode === "merge" || activeMode === "organize") && (
+                              <>
+                                <Button variant="ghost" size="icon" className="pdf-toolkit-icon-button" onClick={() => movePage(index, -1)} disabled={index === 0 || busy} aria-label={`Move page ${index + 1} up`} title="Move up">
+                                  <ArrowUp aria-hidden="true" />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="pdf-toolkit-icon-button" onClick={() => movePage(index, 1)} disabled={index === pages.length - 1 || busy} aria-label={`Move page ${index + 1} down`} title="Move down">
+                                  <ArrowDown aria-hidden="true" />
+                                </Button>
+                              </>
+                            )}
                             {activeMode === "organize" && (
                               <Button variant="ghost" size="icon" className="pdf-toolkit-icon-button pdf-toolkit-remove-button" onClick={() => removePage(index)} disabled={busy} aria-label={`Delete page ${index + 1}`} title="Delete page">
                                 <Trash2 aria-hidden="true" />
                               </Button>
+                            )}
+                            {activeMode === "rotate-pages" && (
+                              <div className="pdf-toolkit-page-actions">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="pdf-toolkit-icon-button"
+                                  onClick={() => {
+                                    clearOutputs();
+                                    setPageRotations((current) => {
+                                      const next = new Map(current);
+                                      next.set(pageKey(page), ((next.get(pageKey(page)) ?? 0) + 270) % 360);
+                                      return next;
+                                    });
+                                  }}
+                                  disabled={busy}
+                                  aria-label={`Rotate page ${page.pageIndex + 1} left`}
+                                  title="Rotate left"
+                                >
+                                  <RotateCcw aria-hidden="true" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="pdf-toolkit-icon-button"
+                                  onClick={() => {
+                                    clearOutputs();
+                                    setPageRotations((current) => {
+                                      const next = new Map(current);
+                                      next.set(pageKey(page), ((next.get(pageKey(page)) ?? 0) + 90) % 360);
+                                      return next;
+                                    });
+                                  }}
+                                  disabled={busy}
+                                  aria-label={`Rotate page ${page.pageIndex + 1} right`}
+                                  title="Rotate right"
+                                >
+                                  <RotateCw aria-hidden="true" />
+                                </Button>
+                                <span className="pdf-toolkit-page-rotation">{pageRotations.get(pageKey(page)) ?? 0}°</span>
+                              </div>
                             )}
                           </div>
                         )}
@@ -891,7 +1059,7 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
                   <p className="pdf-toolkit-compress-warning">
                     Pages are converted to images. Text will no longer be selectable or searchable, and quality may decrease. Already-optimized PDFs may not get smaller.
                   </p>
-                  {compressionProgress && <span className="pdf-toolkit-compress-progress" role="status">{compressionProgress}</span>}
+                  {operationProgress && <span className="pdf-toolkit-compress-progress" role="status">{operationProgress}</span>}
                 </div>
                 <Button className="pdf-toolkit-primary-action" onClick={() => void compressPdf()} disabled={sources.length !== 1 || busy}>
                   <FileArchive aria-hidden="true" /> {busy ? "Compressing…" : "Compress PDF"}
@@ -899,9 +1067,114 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
               </section>
             )}
 
-            {(activeMode === "rotate-crop" || activeMode === "annotate") && (
+            {activeMode === "rotate-pages" && (
+              <section className="pdf-toolkit-card pdf-toolkit-actions-card">
+                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">ROTATE PAGES</span></div>
+                <p>Use the turn buttons on each page preview. Rotation will be applied when you export.</p>
+                <Button className="pdf-toolkit-primary-action" onClick={() => void exportEditedPdf()} disabled={!pages.length || busy}>
+                  <Download aria-hidden="true" /> {busy ? "Preparing PDF…" : "Export rotated PDF"}
+                </Button>
+              </section>
+            )}
+
+            {activeMode === "sign" && (
+              <section className="pdf-toolkit-card pdf-toolkit-sign-card">
+                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">DRAW SIGNATURE</span></div>
+                <div className="pdf-toolkit-sign-body">
+                  <p>Draw with your mouse, touch, or stylus. This adds a visual signature only; it is not a cryptographic signature.</p>
+                  <canvas
+                    ref={signatureCanvasRef}
+                    className="pdf-toolkit-sign-canvas"
+                    width={480}
+                    height={150}
+                    aria-label="Draw signature"
+                    onPointerDown={(event) => {
+                      const canvas = event.currentTarget;
+                      const context = canvas.getContext("2d");
+                      if (!context) return;
+                      clearOutputs();
+                      const bounds = canvas.getBoundingClientRect();
+                      const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+                      const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+                      canvas.setPointerCapture(event.pointerId);
+                      context.beginPath();
+                      context.moveTo(x, y);
+                      setSignatureDrawing(true);
+                    }}
+                    onPointerMove={(event) => {
+                      if (!signatureDrawing) return;
+                      const canvas = event.currentTarget;
+                      const context = canvas.getContext("2d");
+                      if (!context) return;
+                      const bounds = canvas.getBoundingClientRect();
+                      context.lineWidth = 3;
+                      context.lineCap = "round";
+                      context.lineJoin = "round";
+                      context.strokeStyle = "#18231d";
+                      context.lineTo((event.clientX - bounds.left) * canvas.width / bounds.width, (event.clientY - bounds.top) * canvas.height / bounds.height);
+                      context.stroke();
+                    }}
+                    onPointerUp={finishSignature}
+                    onPointerCancel={finishSignature}
+                  />
+                  <div className="pdf-toolkit-sign-fields">
+                    <label htmlFor="pdf-sign-page">Place on page</label>
+                    <select
+                      id="pdf-sign-page"
+                      className="pdf-toolkit-compression-select"
+                      value={signaturePageKey}
+                      onChange={(event) => {
+                        clearOutputs();
+                        setSignaturePageKey(event.currentTarget.value);
+                      }}
+                      disabled={!pages.length || busy}
+                    >
+                      {pages.map((page, index) => (
+                        <option key={pageKey(page)} value={pageKey(page)}>Page {index + 1} · {sourceById.get(page.sourceId)?.file.name ?? "PDF"}</option>
+                      ))}
+                    </select>
+                    <Button variant="outline" size="sm" className="pane-action-button" onClick={clearSignature} disabled={!signatureData || busy}>Clear signature</Button>
+                  </div>
+                  {operationProgress && <span className="pdf-toolkit-compress-progress" role="status">{operationProgress}</span>}
+                </div>
+                <Button className="pdf-toolkit-primary-action" onClick={() => void exportEditedPdf()} disabled={!pages.length || !signatureData || !signaturePageKey || busy}>
+                  <Download aria-hidden="true" /> {busy ? "Preparing PDF…" : "Export signed PDF"}
+                </Button>
+              </section>
+            )}
+
+            {activeMode === "metadata" && (
+              <section className="pdf-toolkit-card pdf-toolkit-metadata-card">
+                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">DOCUMENT DETAILS</span></div>
+                <div className="pdf-toolkit-metadata-body">
+                  <label htmlFor="pdf-meta-title">Title</label>
+                  <input id="pdf-meta-title" value={metadataTitle} onChange={(event) => { clearOutputs(); setMetadataTitle(event.currentTarget.value); }} maxLength={200} disabled={!pages.length || busy} />
+                  <label htmlFor="pdf-meta-author">Author</label>
+                  <input id="pdf-meta-author" value={metadataAuthor} onChange={(event) => { clearOutputs(); setMetadataAuthor(event.currentTarget.value); }} maxLength={200} disabled={!pages.length || busy} />
+                  <label htmlFor="pdf-meta-subject">Subject</label>
+                  <input id="pdf-meta-subject" value={metadataSubject} onChange={(event) => { clearOutputs(); setMetadataSubject(event.currentTarget.value); }} maxLength={300} disabled={!pages.length || busy} />
+                  <span className="pdf-toolkit-hint">Blank fields will be saved as blank. The page content is preserved.</span>
+                </div>
+                <Button className="pdf-toolkit-primary-action" onClick={() => void exportEditedPdf()} disabled={!pages.length || busy}>
+                  <Download aria-hidden="true" /> {busy ? "Preparing PDF…" : "Save metadata"}
+                </Button>
+              </section>
+            )}
+
+            {activeMode === "extract-text" && (
+              <section className="pdf-toolkit-card pdf-toolkit-actions-card">
+                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">EXTRACT TEXT</span></div>
+                <p>Save selectable text as a plain text file. Scanned pages require OCR and won’t produce extracted text.</p>
+                {operationProgress && <span className="pdf-toolkit-compress-progress pdf-toolkit-text-progress" role="status">{operationProgress}</span>}
+                <Button className="pdf-toolkit-primary-action" onClick={() => void extractPdfText()} disabled={!sources.length || busy}>
+                  <FileText aria-hidden="true" /> {busy ? "Extracting…" : "Extract text"}
+                </Button>
+              </section>
+            )}
+
+            {(activeMode === "rotate-crop" || activeMode === "page-numbers" || activeMode === "watermark") && (
               <section className="pdf-toolkit-card pdf-toolkit-enhance-card">
-                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">{activeMode === "annotate" ? "PAGE NUMBERS & WATERMARK" : "ROTATION & CROP"}</span></div>
+                <div className="pdf-toolkit-card-heading"><span className="pane-kicker">{activeMode === "rotate-crop" ? "ROTATION & CROP" : activeMode === "page-numbers" ? "PAGE NUMBERS" : "WATERMARK"}</span></div>
                 <div className="pdf-toolkit-enhance-body">
                   {activeMode === "rotate-crop" && (
                     <>
@@ -924,30 +1197,38 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
                       <span className="pdf-toolkit-hint">Removes the same percentage from each edge.</span>
                     </>
                   )}
-                  {activeMode === "annotate" && (
+                  {activeMode === "page-numbers" && (
                     <>
                       <label className="pdf-toolkit-check">
                         <input type="checkbox" checked={numberPages} onChange={(event) => { clearOutputs(); setNumberPages(event.currentTarget.checked); }} disabled={!pages.length || busy} />
                         Add page numbers
                       </label>
+                    </>
+                  )}
+                  {activeMode === "watermark" && (
+                    <>
                       <label htmlFor="pdf-watermark">Watermark text</label>
                       <input id="pdf-watermark" value={watermark} onChange={(event) => { clearOutputs(); setWatermark(event.currentTarget.value); }} placeholder="Text across each page" maxLength={100} disabled={!pages.length || busy} />
                     </>
                   )}
-                  <span className="pdf-toolkit-hint">Changes apply when you export the PDF.</span>
+                  {activeMode === "rotate-crop" && <span className="pdf-toolkit-hint">Changes apply when you export the PDF.</span>}
                 </div>
-                <Button className="pdf-toolkit-primary-action" onClick={() => void exportEditedPdf()} disabled={!pages.length || busy}>
-                  <Download aria-hidden="true" /> {busy ? "Preparing PDF…" : "Export PDF"}
+                <Button
+                  className="pdf-toolkit-primary-action"
+                  onClick={() => void exportEditedPdf()}
+                  disabled={!pages.length || busy || (activeMode === "page-numbers" && !numberPages) || (activeMode === "watermark" && !watermark.trim())}
+                >
+                  <Download aria-hidden="true" /> {busy ? "Preparing PDF…" : activeMode === "page-numbers" ? "Add page numbers" : activeMode === "watermark" ? "Apply watermark" : "Export PDF"}
                 </Button>
               </section>
             )}
 
-            {activeMode === "pdf-to-jpg" && (
+            {(activeMode === "pdf-to-jpg" || activeMode === "pdf-to-png") && (
               <section className="pdf-toolkit-card pdf-toolkit-actions-card">
                 <div className="pdf-toolkit-card-heading"><span className="pane-kicker">CONVERT PAGES</span></div>
-                <p>Render each PDF page as a high-quality JPG image.</p>
-                <Button className="pdf-toolkit-primary-action" onClick={() => void exportAsJpegs()} disabled={!pages.length || busy}>
-                  <FileImage aria-hidden="true" /> {busy ? "Converting…" : "Convert to JPG"}
+                <p>Render each PDF page as a high-quality {activeMode === "pdf-to-jpg" ? "JPG" : "PNG"} image.</p>
+                <Button className="pdf-toolkit-primary-action" onClick={() => void exportAsImages(activeMode === "pdf-to-jpg" ? "JPEG" : "PNG")} disabled={!pages.length || busy}>
+                  <FileImage aria-hidden="true" /> {busy ? "Converting…" : `Convert to ${activeMode === "pdf-to-jpg" ? "JPG" : "PNG"}`}
                 </Button>
               </section>
             )}
@@ -970,13 +1251,13 @@ export function PdfToolkit({ onBack }: { onBack: () => void }) {
                 </div>
                 <div className="pdf-toolkit-output-list">
                   {outputs.map((output) => (
-                    <a className="pdf-toolkit-output" key={output.id} href={output.url} download={output.name} target={output.format === "PDF" ? undefined : "_blank"} rel="noreferrer">
+                    <a className="pdf-toolkit-output" key={output.id} href={output.url} download={output.name} target={output.format === "JPEG" || output.format === "PNG" ? "_blank" : undefined} rel="noreferrer">
                       <span>
-                        {output.format === "PDF" ? <FileText aria-hidden="true" /> : <FileImage aria-hidden="true" />}
+                        {output.format === "PDF" || output.format === "TEXT" ? <FileText aria-hidden="true" /> : <FileImage aria-hidden="true" />}
                         <span>
                           <strong>{output.name}</strong>
                           <small>
-                            {output.format === "PDF" ? `${output.pageCount} ${output.pageCount === 1 ? "page" : "pages"} · ` : "JPEG image · "}
+                            {output.format === "PDF" ? `${output.pageCount} ${output.pageCount === 1 ? "page" : "pages"} · ` : output.format === "TEXT" ? "Text file · " : `${output.format} image · `}
                             {(output.size / 1024).toFixed(0)} KB
                             {output.sizeChange !== undefined && ` · ${output.sizeChange === 0 ? "same size" : `${Math.abs(output.sizeChange)}% ${output.sizeChange > 0 ? "smaller" : "larger"}`}`}
                           </small>
