@@ -11,7 +11,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { tools } from "@/data/tools";
 
 const MarkdownEditor = lazy(() =>
-  import("@/components/MarkdownEditor").then((module) => ({ default: module.MarkdownEditor })),
+  import("@/components/MarkdownEditor").then((module)  => ({ default: module.MarkdownEditor })),
 );
 const EncodingTool = lazy(() =>
   import("@/components/EncodingTool").then((module) => ({ default: module.EncodingTool })),

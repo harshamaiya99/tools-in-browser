@@ -43,6 +43,7 @@ export function ImageCompressorTool({ onBack }: { onBack: () => void }) {
   const [format, setFormat] = useState<OutputFormat>("image/webp");
   const [quality, setQuality] = useState(80);
   const [busy, setBusy] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const maxScale = originalDimensions
     ? Math.min(1, MAX_DIMENSION / originalDimensions.width, MAX_DIMENSION / originalDimensions.height)
@@ -255,41 +256,64 @@ export function ImageCompressorTool({ onBack }: { onBack: () => void }) {
       <section className="image-compressor-workspace">
         <div className="image-compressor-heading">
           <div>
-            <span className="pane-kicker">QUICK & PRIVATE</span>
             <h1>Compress an image</h1>
             <p>Resize with the original aspect ratio or choose a lighter image format. Your image stays on this device.</p>
           </div>
-          {file && (
-            <Button variant="outline" size="sm" className="pane-action-button" onClick={clearImage}>
-              <Trash2 aria-hidden="true" /> Remove image
-            </Button>
-          )}
         </div>
 
-        {!file ? (
-          <button
-            type="button"
-            className="image-compressor-upload"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <span className="image-compressor-upload-icon"><ImagePlus aria-hidden="true" /></span>
-            <strong>Choose an image to get started</strong>
-            <span>JPEG, PNG, WebP, GIF, and other browser-supported image files</span>
-            <span className="image-compressor-upload-cta">Browse files</span>
-          </button>
-        ) : (
-          <div className="image-compressor-grid">
-            <section className="image-compressor-card image-compressor-controls">
-              <div className="image-compressor-card-heading">
-                <span className="pane-kicker">SETTINGS</span>
-                <span className="image-compressor-file-name" title={file.name}>{file.name}</span>
-              </div>
+        <div className="image-compressor-grid">
+          <section className="image-compressor-card image-compressor-source">
+            <div className="image-compressor-card-heading">
+              <span className="pane-kicker">SOURCE IMAGE</span>
+              {file && (
+                <div className="image-compressor-source-actions">
+                  <Button variant="outline" size="sm" className="pane-action-button" onClick={() => fileInputRef.current?.click()}>
+                    <ImagePlus aria-hidden="true" /> Change
+                  </Button>
+                  <Button variant="outline" size="icon" className="pane-action-button pane-action-icon" onClick={clearImage} aria-label="Remove image" title="Remove image">
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
+            </div>
+            <div
+              className={`image-compressor-original-preview ${isDragging ? "image-compressor-drop-active" : ""} ${file ? "" : "image-compressor-source-empty"}`}
+              onDragEnter={(event) => {
+                event.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragOver={(event) => event.preventDefault()}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false);
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setIsDragging(false);
+                void openImage(event.dataTransfer.files[0]);
+              }}
+            >
+              {sourceUrl ? (
+                <img src={sourceUrl} alt={`Original ${file?.name ?? "image"}`} />
+              ) : (
+                <button type="button" className="image-compressor-upload" onClick={() => fileInputRef.current?.click()}>
+                  <span className="image-compressor-upload-icon"><ImagePlus aria-hidden="true" /></span>
+                  <strong>Choose an image</strong>
+                  <span>or drag and drop a file here</span>
+                  <span className="image-compressor-upload-cta">Browse files</span>
+                </button>
+              )}
+            </div>
+            <div className="image-compressor-source-footer">
+              <span className="image-compressor-file-name" title={file?.name}>{file?.name ?? "JPEG, PNG, WebP, GIF"}</span>
+              {file && <span>{formatBytes(file.size)}</span>}
+            </div>
+          </section>
 
-              <div className="image-compressor-original-preview">
-                {sourceUrl && <img src={sourceUrl} alt={`Original ${file.name}`} />}
-                <span>{originalDimensions ? `${originalDimensions.width} × ${originalDimensions.height} px` : "Loading image…"}</span>
-              </div>
-
+          <section className="image-compressor-card image-compressor-controls">
+            <div className="image-compressor-card-heading">
+              <span className="pane-kicker">SETTINGS</span>
+            </div>
+            <div className="image-compressor-settings-body">
               <div className="image-compressor-dimensions">
                 <label htmlFor="image-output-width">
                   Width
@@ -305,7 +329,7 @@ export function ImageCompressorTool({ onBack }: { onBack: () => void }) {
 
               <div className="image-compressor-field">
                 <label htmlFor="image-output-format">Output format</label>
-                <select id="image-output-format" value={format} onChange={(event) => selectFormat(event.currentTarget.value as OutputFormat)}>
+                <select id="image-output-format" value={format} onChange={(event) => selectFormat(event.currentTarget.value as OutputFormat)} disabled={!file}>
                   {outputFormats.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </select>
               </div>
@@ -322,48 +346,47 @@ export function ImageCompressorTool({ onBack }: { onBack: () => void }) {
                   step="1"
                   value={quality}
                   onChange={(event) => selectQuality(Number(event.currentTarget.value))}
-                  disabled={format === "image/png"}
+                  disabled={!file || format === "image/png"}
                 />
                 <span className="image-compressor-help">PNG is lossless; JPEG and WebP use the selected quality.</span>
               </div>
+            </div>
+            <Button className="image-compressor-run-button" onClick={() => void compress()} disabled={!originalDimensions || busy}>
+              <ImageDown aria-hidden="true" /> {busy ? "Compressing…" : "Compress image"}
+            </Button>
+          </section>
 
-              <Button className="image-compressor-run-button" onClick={() => void compress()} disabled={!originalDimensions || busy}>
-                <ImageDown aria-hidden="true" /> {busy ? "Compressing…" : "Compress image"}
-              </Button>
-            </section>
-
-            <section className="image-compressor-card image-compressor-result">
-              <div className="image-compressor-card-heading">
-                <span className="pane-kicker">RESULT</span>
-                {outputBlob && (
-                  <Button variant="outline" size="sm" className="pane-action-button" onClick={download}>
-                    <Download aria-hidden="true" /> Download
-                  </Button>
-                )}
-              </div>
-              <div className="image-compressor-result-preview">
-                {outputUrl ? (
-                  <img src={outputUrl} alt={`Compressed ${file.name}`} />
-                ) : (
-                  <div className="image-compressor-empty-state">
-                    <div className="image-compressor-empty-icon"><ImageDown aria-hidden="true" /></div>
-                    <strong>Your compressed image will appear here</strong>
-                    <span>Adjust settings, then compress to preview and download.</span>
-                  </div>
-                )}
-              </div>
-              <div className="image-compressor-stats">
-                <div><span>Original</span><strong>{formatBytes(file.size)}</strong></div>
-                <div><span>Compressed</span><strong>{outputBlob ? formatBytes(outputBlob.size) : "—"}</strong></div>
-                <div><span>Change</span><strong className={reduction !== null && reduction > 0 ? "image-compressor-saved" : ""}>{reduction === null ? "—" : reduction > 0 ? `${reduction}% smaller` : reduction < 0 ? `${Math.abs(reduction)}% larger` : "Same size"}</strong></div>
-              </div>
-              <div className="image-compressor-result-footer">
-                <span>{outputBlob && originalDimensions ? `${width} × ${height} px · ${outputFormats.find((item) => item.value === format)?.label}` : "Ready when you are"}</span>
-                <span>{outputBlob ? "Image stays on this device" : "No upload required"}</span>
-              </div>
-            </section>
+          <section className="image-compressor-card image-compressor-result">
+            <div className="image-compressor-card-heading">
+              <span className="pane-kicker">RESULT</span>
+              {outputBlob && (
+                <Button variant="outline" size="sm" className="pane-action-button" onClick={download}>
+                  <Download aria-hidden="true" /> Download
+                </Button>
+              )}
+            </div>
+            <div className="image-compressor-result-preview">
+              {outputUrl ? (
+                <img src={outputUrl} alt={`Compressed ${file?.name ?? "image"}`} />
+              ) : (
+                <div className="image-compressor-empty-state">
+                  <div className="image-compressor-empty-icon"><ImageDown aria-hidden="true" /></div>
+                  <strong>Your compressed image will appear here</strong>
+                  <span>Choose an image and adjust settings to get started.</span>
+                </div>
+              )}
+            </div>
+            <div className="image-compressor-stats">
+              <div><span>Original</span><strong>{file ? formatBytes(file.size) : "—"}</strong></div>
+              <div><span>Compressed</span><strong>{outputBlob ? formatBytes(outputBlob.size) : "—"}</strong></div>
+              <div><span>Change</span><strong className={reduction !== null && reduction > 0 ? "image-compressor-saved" : ""}>{reduction === null ? "—" : reduction > 0 ? `${reduction}% smaller` : reduction < 0 ? `${Math.abs(reduction)}% larger` : "Same size"}</strong></div>
+            </div>
+            <div className="image-compressor-result-footer">
+              <span>{outputBlob ? outputFormats.find((item) => item.value === format)?.label : "Ready when you are"}</span>
+              <span>{outputBlob ? "Image stays on this device" : "No upload required"}</span>
+            </div>
+          </section>
           </div>
-        )}
 
         {error && <div className="image-compressor-error" role="alert">{error}</div>}
         <input

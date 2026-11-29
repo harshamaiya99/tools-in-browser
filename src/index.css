@@ -285,7 +285,7 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .qr-brand-mark svg { width: 18px; height: 18px; }
 .qr-privacy-note { display: flex; align-items: center; gap: 7px; color: #828088; font-size: 10px; }
 .qr-privacy-note svg { width: 14px; height: 14px; color: #8eae9d; }
-.qr-workspace { display: flex; width: min(1120px, 100%); min-height: 0; flex: 1; align-self: center; flex-direction: column; overflow: hidden; padding: 24px clamp(18px, 4vw, 48px); }
+.qr-workspace { display: flex; width: 100%; min-height: 0; flex: 1; align-self: stretch; flex-direction: column; overflow: hidden; padding: 24px clamp(18px, 4vw, 48px); }
 .qr-page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .qr-page-heading h1 { margin: 8px 0 5px; color: #eeedf0; font-size: 25px; font-weight: 600; letter-spacing: -.045em; }
 .qr-page-heading p { margin: 0; color: #85838b; font-size: 11px; line-height: 1.6; }
@@ -317,35 +317,40 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .qr-error { position: absolute; right: 12px; bottom: 12px; left: 12px; border: 1px solid #7e3434; border-radius: 6px; background: #251617; padding: 9px 11px; color: #e9b0b0; font-size: 10px; }
 .qr-result-footer { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #ffffff10; padding: 0 13px; color: #73717a; font-size: 9px; }
 
-.image-compressor-shell { height: auto; min-height: 100%; overflow: visible; background: #0b0b0d; }
+.image-compressor-shell { height: 100dvh; min-height: 0; overflow: hidden; background: #0b0b0d; }
 .image-compressor-brand-mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid #85b7a43d; border-radius: 11px; background: #85b7a413; color: #9dc9b3; }
 .image-compressor-brand-mark svg { width: 18px; height: 18px; }
 .image-compressor-toolbar-actions { display: flex; align-items: center; gap: 12px; }
 .image-compressor-privacy { display: flex; align-items: center; gap: 7px; color: #828088; font-size: 10px; }
 .image-compressor-privacy svg { width: 14px; height: 14px; color: #8eae9d; }
-.image-compressor-workspace { width: 100%; min-height: auto; flex: none; align-self: stretch; overflow: visible; padding: 32px clamp(18px, 4vw, 48px); }
-.image-compressor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
-.image-compressor-heading, .image-compressor-grid, .image-compressor-upload, .image-compressor-error { width: min(1120px, 100%); margin-right: auto; margin-left: auto; }
+.image-compressor-workspace { display: flex; width: 100%; min-height: 0; flex: 1; align-self: stretch; flex-direction: column; overflow: hidden; padding: 24px clamp(18px, 4vw, 48px); }
+.image-compressor-heading { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.image-compressor-heading, .image-compressor-grid, .image-compressor-error { width: 100%; }
 .image-compressor-heading h1 { margin: 8px 0 5px; color: #eeedf0; font-size: 25px; font-weight: 600; letter-spacing: -.045em; }
 .image-compressor-heading p { max-width: 610px; margin: 0; color: #85838b; font-size: 11px; line-height: 1.6; }
 .image-compressor-heading > .pane-action-button { flex: none; }
 .image-compressor-heading > .pane-action-button svg { width: 13px; height: 13px; }
-.image-compressor-upload { display: flex; width: 100%; min-height: 300px; align-items: center; flex-direction: column; justify-content: center; gap: 10px; border: 1px dashed #ffffff2b; border-radius: 9px; background: linear-gradient(145deg, #121215, #0e0e11); color: #77757e; cursor: pointer; }
+.image-compressor-upload { display: flex; width: 100%; min-height: 0; height: 100%; align-items: center; flex-direction: column; justify-content: center; gap: 10px; border: 1px dashed #ffffff2b; border-radius: 9px; background: linear-gradient(145deg, #121215, #0e0e11); color: #77757e; cursor: pointer; }
 .image-compressor-upload:hover { border-color: #85b7a466; background: #121517; }
 .image-compressor-upload strong { color: #d3d1d8; font-size: 13px; font-weight: 500; }
 .image-compressor-upload > span:not(.image-compressor-upload-icon) { font-size: 10px; }
 .image-compressor-upload-icon, .image-compressor-empty-icon { display: grid; width: 56px; height: 56px; place-items: center; margin-bottom: 4px; border: 1px solid #85b7a426; border-radius: 16px; background: #85b7a40d; color: #82a994; }
 .image-compressor-upload-icon svg { width: 25px; height: 25px; }
 .image-compressor-upload .image-compressor-upload-cta { margin-top: 5px; border: 1px solid #85b7a43d; border-radius: 5px; background: #85b7a415; padding: 8px 13px; color: #a4cbb7; font-size: 10px; }
-.image-compressor-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; }
-.image-compressor-card { display: flex; min-width: 0; min-height: 530px; flex-direction: column; overflow: hidden; border: 1px solid #ffffff14; border-radius: 9px; background: linear-gradient(145deg, #121215, #0e0e11); }
+.image-compressor-grid { display: grid; min-height: 0; flex: 1; grid-template-columns: minmax(0, .9fr) minmax(0, .95fr) minmax(0, 1.15fr); gap: 14px; }
+.image-compressor-card { display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border: 1px solid #ffffff14; border-radius: 9px; background: linear-gradient(145deg, #121215, #0e0e11); }
 .image-compressor-card-heading { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #ffffff10; padding: 0 14px; }
 .image-compressor-file-name { max-width: 65%; overflow: hidden; color: #77757e; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .image-compressor-card-heading .pane-action-button { height: 29px; }
 .image-compressor-card-heading .pane-action-button svg { width: 13px; height: 13px; }
-.image-compressor-original-preview { position: relative; display: grid; height: 148px; place-items: center; overflow: hidden; border-bottom: 1px solid #ffffff10; background-color: #17171a; background-image: linear-gradient(45deg, #ffffff08 25%, transparent 25%), linear-gradient(-45deg, #ffffff08 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ffffff08 75%), linear-gradient(-45deg, transparent 75%, #ffffff08 75%); background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-size: 16px 16px; }
+.image-compressor-source-actions { display: flex; align-items: center; gap: 5px; }
+.image-compressor-original-preview { position: relative; display: grid; min-height: 0; flex: 1; place-items: center; overflow: hidden; border-bottom: 1px solid #ffffff10; background-color: #17171a; background-image: linear-gradient(45deg, #ffffff08 25%, transparent 25%), linear-gradient(-45deg, #ffffff08 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ffffff08 75%), linear-gradient(-45deg, transparent 75%, #ffffff08 75%); background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-size: 16px 16px; }
 .image-compressor-original-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.image-compressor-original-preview > span { position: absolute; right: 9px; bottom: 8px; border: 1px solid #0002; border-radius: 4px; background: #09090bd9; padding: 4px 6px; color: #d3d1d8; font-family: "DM Mono", monospace; font-size: 8px; }
+.image-compressor-source-empty { padding: 14px; }
+.image-compressor-drop-active { outline: 2px solid #85b7a4; outline-offset: -4px; }
+.image-compressor-source-footer { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; color: #77757e; font-size: 9px; }
+.image-compressor-source-footer .image-compressor-file-name { max-width: 75%; }
+.image-compressor-settings-body { min-height: 0; flex: 1; overflow: auto; padding-bottom: 10px; }
 .image-compressor-dimensions { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 9px; padding: 17px 15px 0; }
 .image-compressor-dimensions label, .image-compressor-field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #8d8b93; font-size: 9px; }
 .image-compressor-dimensions label > span { display: flex; height: 34px; align-items: center; gap: 6px; border: 1px solid #ffffff16; border-radius: 5px; background: #151518; padding: 0 8px; color: #77757e; }
@@ -355,6 +360,7 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .image-compressor-help { margin: 8px 15px 0; color: #6f6d75; font-size: 9px; line-height: 1.5; }
 .image-compressor-field { padding: 15px 15px 0; }
 .image-compressor-field select { width: 100%; height: 34px; border: 1px solid #ffffff16; border-radius: 5px; outline: none; background: #151518; padding: 0 9px; color: #cfccd3; font: inherit; font-size: 10px; }
+.image-compressor-field select:disabled { opacity: .6; cursor: not-allowed; }
 .image-compressor-field select:focus-visible { border-color: #85b7a466; }
 .image-compressor-quality label { display: flex; justify-content: space-between; }
 .image-compressor-quality label span { color: #c3c0c8; }
@@ -365,7 +371,7 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .image-compressor-run-button { min-height: 35px; gap: 7px; margin: auto 15px 15px; font-size: 10px; }
 .image-compressor-run-button svg { width: 14px; height: 14px; }
 .image-compressor-result-preview { display: grid; min-height: 0; flex: 1; place-items: center; overflow: hidden; background-color: #17171a; background-image: linear-gradient(45deg, #ffffff08 25%, transparent 25%), linear-gradient(-45deg, #ffffff08 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ffffff08 75%), linear-gradient(-45deg, transparent 75%, #ffffff08 75%); background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-size: 16px 16px; padding: 20px; }
-.image-compressor-result-preview img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 8px 32px #0007; }
+.image-compressor-result-preview img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; box-shadow: 0 8px 32px #0007; }
 .image-compressor-empty-state { display: flex; align-items: center; flex-direction: column; gap: 8px; padding: 20px; text-align: center; }
 .image-compressor-empty-icon { width: 52px; height: 52px; border-radius: 15px; }
 .image-compressor-empty-icon svg { width: 24px; height: 24px; }
@@ -379,6 +385,17 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
 .image-compressor-stats .image-compressor-saved { color: #92c3a7; }
 .image-compressor-result-footer { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #ffffff10; padding: 0 13px; color: #73717a; font-size: 9px; }
 .image-compressor-error { margin-top: 12px; border: 1px solid #7e3434; border-radius: 6px; background: #251617; padding: 9px 11px; color: #e9b0b0; font-size: 10px; line-height: 1.5; }
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .image-compressor-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
+  .image-compressor-result { grid-column: 1 / -1; min-height: 350px; }
+}
+
+@media (max-height: 700px) and (min-width: 701px) {
+  .image-compressor-shell { height: auto; min-height: 100dvh; overflow: visible; }
+  .image-compressor-workspace { min-height: 600px; flex: none; overflow: visible; }
+  .image-compressor-grid { min-height: 470px; flex: none; }
+}
 
 @media (max-height: 650px) {
   .encoding-main { overflow: auto; }
@@ -443,8 +460,11 @@ kbd { display: inline-flex; height: 17px; min-width: 17px; align-items: center; 
   .qr-input-card textarea { min-height: 120px; flex: 1; }
   .qr-preview-area { min-height: 260px; }
   .qr-privacy-note { display: none; }
-  .image-compressor-workspace { padding: 24px 14px; }
-  .image-compressor-grid { grid-template-columns: 1fr; }
+  .image-compressor-shell { height: auto; min-height: 100dvh; overflow: visible; }
+  .image-compressor-workspace { min-height: auto; flex: none; overflow: visible; padding: 24px 14px; }
+  .image-compressor-grid { min-height: 0; flex: none; grid-template-columns: 1fr; }
+  .image-compressor-source { min-height: 380px; }
+  .image-compressor-settings-body { overflow: visible; }
   .image-compressor-card { min-height: 480px; }
   .image-compressor-controls { min-height: 530px; }
   .image-compressor-result-preview { min-height: 270px; }

@@ -86,7 +86,6 @@ export function QrCodeTool({ onBack }: { onBack: () => void }) {
       <section className="qr-workspace">
         <div className="qr-page-heading">
           <div>
-            <span className="pane-kicker">QUICK & PRIVATE</span>
             <h1>Create a QR code</h1>
             <p>Enter text or a URL. Your QR code updates automatically as you type.</p>
           </div>
