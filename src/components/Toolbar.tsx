@@ -1,7 +1,7 @@
 import {
   ChevronDown,
+  ArrowLeft,
   FileCode2,
-  Home,
   Play,
   Sparkles,
   Check,
@@ -45,7 +45,7 @@ export function Toolbar({
             aria-label="Back to all tools"
             title="Back to all tools"
           >
-            <Home />
+            <ArrowLeft />
           </Button>
           <div className="brand-mark"><span>TeX</span></div>
           <div className="hidden min-w-0 sm:block">

@@ -5,9 +5,9 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import {
   ArrowDownToLine,
+  ArrowLeft,
   FileText,
   FolderOpen,
-  Home,
   Sparkles,
   X,
 } from "lucide-react";
@@ -121,7 +121,7 @@ export function MarkdownEditor({ onBack }: { onBack: () => void }) {
               aria-label="Back to all tools"
               title="Back to all tools"
             >
-              <Home />
+              <ArrowLeft />
             </Button>
             <div className="markdown-brand-mark"><FileText aria-hidden="true" /></div>
             <div className="hidden min-w-0 sm:block">

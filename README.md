@@ -81,7 +81,8 @@ src/
 2. Implement its UI in `src/components/` (or a dedicated feature directory if it grows).
 3. Add a tool view and connect its ID in `src/App.tsx`.
 4. Keep tool-specific state and dependencies isolated from other tools where practical.
-5. Update this README and `AGENTS.md` when the addition changes project structure, architecture, setup, or shared conventions.
+5. Check the tool at phone (320–700 px), tablet, and desktop widths in both themes; keep touch controls usable and avoid horizontal overflow or unnecessary nested scrollbars.
+6. Update this README and `AGENTS.md` when the addition changes project structure, architecture, setup, or shared conventions.
 
 ## TeX assets and licenses
 

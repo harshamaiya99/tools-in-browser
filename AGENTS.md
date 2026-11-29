@@ -34,10 +34,12 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 - Add tool metadata to `src/data/tools.ts`; use a stable, kebab-case ID.
 - Keep each tool's UI and state in its own component/feature area.
 - Use the shared `ThemeProvider` and `ThemeToggle` for application-wide theme behavior; keep both light and dark themes usable when adding UI.
+- Use a left-arrow “Back to all tools” button in every tool header, including future tools, to return to the tool directory.
 - Render Markdown through `marked` and sanitize generated HTML with DOMPurify before injecting it into the preview.
 - Wire the tool ID to its view in `src/App.tsx`.
 - Keep shared UI in `src/components/ui/` only when it is genuinely reusable.
 - Preserve responsive behavior and the existing dark visual language.
+- When adding or updating any tool, verify its layout and controls at phone widths (320–700 px), tablet widths, and desktop sizes in both themes. Keep touch targets usable, prevent horizontal overflow, and avoid nested page scrollbars.
 - Do not load a tool's large dependencies or initialize its runtime while the home page is displayed unless necessary.
 - Keep encoding input ephemeral; do not persist or transmit it. Make clear that JWT decoding is not signature verification.
 - Keep QR input local to the browser and do not persist or transmit it.

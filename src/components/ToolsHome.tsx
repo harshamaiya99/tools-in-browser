@@ -18,8 +18,6 @@ export function ToolsHome({ onOpenTool }: ToolsHomeProps) {
           </span>
         </a>
         <div className="home-header-note">
-          <span className="home-online-dot" />
-          <span>Free to use</span>
           <ThemeToggle />
         </div>
       </header>
