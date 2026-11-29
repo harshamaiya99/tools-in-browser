@@ -6,7 +6,7 @@ This is a browser-based collection of tools, not a LaTeX-only application. The h
 
 ## Project layout
 
-- `src/App.tsx`: routes between the home page and the active tool.
+- `src/App.tsx`: routes between the home page and the active tool using refresh-safe URL hash routes.
 - `src/components/ToolsHome.tsx`: tool directory landing page.
 - `src/data/tools.ts`: metadata used to populate the tool directory.
 - `src/components/ui/`: shared shadcn-style UI components.

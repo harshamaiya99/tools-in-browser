@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { templates } from "@/data/templates";
 import { ToolsHome } from "@/components/ToolsHome";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { tools } from "@/data/tools";
 
 const MarkdownEditor = lazy(() =>
   import("@/components/MarkdownEditor").then((module) => ({ default: module.MarkdownEditor })),
@@ -26,6 +27,13 @@ const ImageCompressorTool = lazy(() =>
 );
 
 const STORAGE_KEY = "latex-studio-source";
+
+function getToolFromHash(): string | null {
+  const match = window.location.hash.match(/^#tool\/([^/]+)$/);
+  if (!match) return null;
+  const toolId = match[1];
+  return tools.some((tool) => tool.id === toolId) ? toolId : null;
+}
 
 function readSavedSource(): { source: string; error: string | null } {
   try {
@@ -66,16 +74,35 @@ export default function App() {
 }
 
 function ToolRouter() {
-  const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [activeTool, setActiveTool] = useState<string | null>(getToolFromHash);
+
+  useEffect(() => {
+    const syncToolFromUrl = () => setActiveTool(getToolFromHash());
+    window.addEventListener("hashchange", syncToolFromUrl);
+    return () => window.removeEventListener("hashchange", syncToolFromUrl);
+  }, []);
+
+  const openTool = (toolId: string) => {
+    window.location.hash = `tool/${toolId}`;
+  };
+
+  const goHome = () => {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${window.location.search}`,
+    );
+    setActiveTool(null);
+  };
 
   if (!activeTool) {
-    return <ToolsHome onOpenTool={setActiveTool} />;
+    return <ToolsHome onOpenTool={openTool} />;
   }
 
   if (activeTool === "markdown-editor") {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Markdown Editor…</main>}>
-        <MarkdownEditor onBack={() => setActiveTool(null)} />
+        <MarkdownEditor onBack={goHome} />
       </Suspense>
     );
   }
@@ -83,7 +110,7 @@ function ToolRouter() {
   if (activeTool === "encoding") {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Text Encoder…</main>}>
-        <EncodingTool onBack={() => setActiveTool(null)} />
+        <EncodingTool onBack={goHome} />
       </Suspense>
     );
   }
@@ -91,7 +118,7 @@ function ToolRouter() {
   if (activeTool === "qr-code-generator") {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening QR Code Generator…</main>}>
-        <QrCodeTool onBack={() => setActiveTool(null)} />
+        <QrCodeTool onBack={goHome} />
       </Suspense>
     );
   }
@@ -99,7 +126,7 @@ function ToolRouter() {
   if (activeTool === "paint") {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Paint Studio…</main>}>
-        <PaintTool onBack={() => setActiveTool(null)} />
+        <PaintTool onBack={goHome} />
       </Suspense>
     );
   }
@@ -107,16 +134,16 @@ function ToolRouter() {
   if (activeTool === "image-compressor") {
     return (
       <Suspense fallback={<main className="markdown-loading">Opening Image Compressor…</main>}>
-        <ImageCompressorTool onBack={() => setActiveTool(null)} />
+        <ImageCompressorTool onBack={goHome} />
       </Suspense>
     );
   }
 
   if (activeTool !== "latex-editor") {
-    return <ToolsHome onOpenTool={setActiveTool} />;
+    return <ToolsHome onOpenTool={openTool} />;
   }
 
-  return <LatexEditor onBack={() => setActiveTool(null)} />;
+  return <LatexEditor onBack={goHome} />;
 }
 
 function LatexEditor({ onBack }: { onBack: () => void }) {

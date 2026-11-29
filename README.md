@@ -3,6 +3,7 @@
 A growing collection of small, browser-based tools. It currently includes a LaTeX editor, a Markdown editor, a text encoder/decoder, a QR code generator, a simple paint tool, and an image compressor.
 
 Choose dark or light appearance with the theme button in the header; the preference is saved in this browser.
+Each tool has a URL hash route, so you can refresh a tool page or share its link without requiring server-side route handling.
 
 ## Live app
 
